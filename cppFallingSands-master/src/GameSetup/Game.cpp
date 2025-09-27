@@ -7,6 +7,8 @@
 #include "Rendering.hpp"
 #include "../Utility/GlobalVariables.hpp"
 #include <random>
+#include "../../../RigidBody.hpp"
+#include "../../../WorldManager.hpp"
 
 // INSTANTIATION AND DELETION
 
@@ -109,6 +111,22 @@ void Game::handleEvents()
 		else if (e[SDL_SCANCODE_F])
 		{
 			playerPlacedPixelsSquare(x, y, rock);
+		}
+		else if (e[SDL_SCANCODE_U])
+		{
+			// Create a 1x1 square at cursor
+			std::unique_ptr<RigidBody> res = std::make_unique<RigidBody>(
+				ShapeType::Box,
+				b2Vec2{ 1.f * x,  1.f * y },
+				b2Rot{ 0.f },
+				111.f,
+				11.f,
+				false,
+				b2Vec2{ 4.f, 4.f },
+				1.f
+			);
+			rigidBodies.push_back(std::move(res));
+
 		}
 
 		for (int i = 0; i < numKeys; ++i) {
@@ -221,6 +239,8 @@ void Game::update() {
 	//	if (!isFirstRun && !rec.getIsDirty()) return;
 	//	worker(mapEntry.first, playerCoords, rec);
 	//}
+
+	WorldManager::GetInstance().step();
 	player->update(Rendering::getRenderer(), worldGeneration);
 	worldGeneration.clearPixelProcessed();
 }
@@ -241,6 +261,7 @@ void Game::render()
 
 	isFirstRun == false;
 	Rendering::renderPlayer(player);
+	renderRigidBodies({ 1.f * player->getPlayerRect().x, 1.f * player->getPlayerRect().y });
 	Rendering::showRendering();
 }
 
@@ -254,3 +275,8 @@ double Game::randomnumber()
 	return dist(rng);
 }
 
+void Game::renderRigidBodies(Vector2D<float> playerOffset) {
+	for (const auto& ptr : rigidBodies) {
+		ptr->draw(Rendering::getRenderer(), playerOffset);
+	}
+}

@@ -11,6 +11,7 @@ private:
 public:
 	WorldManager(const WorldManager&) = delete;
 	void operator=(const WorldManager&) = delete;
+	~WorldManager();
 
 	static WorldManager& GetInstance() {
 		static WorldManager instance;

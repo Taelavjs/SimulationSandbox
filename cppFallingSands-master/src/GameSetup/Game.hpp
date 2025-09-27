@@ -19,6 +19,7 @@ class Rendering;
 class Player;
 class Sprite;
 class Chunk;
+class RigidBody;
 
 class Game {
 public:
@@ -38,6 +39,7 @@ public:
 	double randomnumber();
 	void updateSequence(const int& row, const int& col);
 	void worker(const Vector2D<int>& globalChunk, const Vector2D<float>& playerCoords, chunkBoundingBox& box);
+	void renderRigidBodies(Vector2D<float> playerOffset);
 
 private:
 
@@ -65,6 +67,7 @@ private:
 	int numKeys = 0;
 	bool isFirstRun{ true };
 	ThreadPool threadPool;
+	std::vector<std::unique_ptr<RigidBody>> rigidBodies;
 };
 
 #endif // GAME_HPP

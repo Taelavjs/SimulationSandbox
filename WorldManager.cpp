@@ -6,15 +6,20 @@
 
 WorldManager::WorldManager() : worldDef(b2DefaultWorldDef())
 {
-	worldDef.gravity = { 0.0f, 10.0f };
+	b2SetLengthUnitsPerMeter(6);
+	worldDef.enableSleep = false;
+	worldDef.gravity = { 0.0f, 200.0f };
 	worldId = b2CreateWorld(&worldDef);
 
+}
 
+WorldManager::~WorldManager() {
+	b2DestroyWorld(worldId);
 }
 
 void WorldManager::step()
 {
-	b2World_Step(worldId, GlobalVariables::getDeltaTime(), 4);
+	b2World_Step(worldId, GlobalVariables::getDeltaTime(), 8);
 	b2Counters totalCount = b2World_GetCounters(worldId);
 }
 

@@ -164,7 +164,9 @@
     <ClInclude Include="cppFallingSands-master\src\Utility\ProceduralTerrainGen.hpp" />
     <ClInclude Include="cppFallingSands-master\src\Utility\Velocity.hpp" />
     <ClInclude Include="cppFallingSands-master\src\Algorithm\Douglas.hpp" />
+    <ClInclude Include="DynamicRigidBody.hpp" />
     <ClInclude Include="resource.h" />
+    <ClInclude Include="RigidBody.hpp" />
     <ClInclude Include="SubChunkBoundingBox.hpp" />
     <ClInclude Include="ThreadPool.hpp" />
     <ClInclude Include="triangulate.h" />
@@ -214,6 +216,8 @@
     <ClCompile Include="cppFallingSands-master\src\Utility\ProceduralTerrainGen.cpp" />
     <ClCompile Include="cppFallingSands-master\src\Utility\Velocity.cpp" />
     <ClCompile Include="cppFallingSands-master\src\Algorithm\Douglas.cpp" />
+    <ClCompile Include="DynamicRigidBody.cpp" />
+    <ClCompile Include="RigidBody.cpp" />
     <ClCompile Include="SubChunkBoundingBox.cpp" />
     <ClCompile Include="triangulate.cpp" />
     <ClCompile Include="WorldManager.cpp" />
