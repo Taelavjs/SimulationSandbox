@@ -4,13 +4,13 @@
 #include <iostream>
 #include <string>
 #include <tuple>
+#include "../../../RigidBody.hpp"
 
-
-
-
-
-Player::Player(Sprite* sprite) :playerSprite(sprite), velocity(), stateManager(), playerScale(16, 16), playerWorldRect(), playerWorldFeetRect()
+Player::Player(Sprite* sprite) :playerSprite(sprite), velocity(), stateManager(), playerScale(16, 16), playerWorldRect(), playerWorldFeetRect(),
+playerRb(ShapeType::Box, { 7.0f, 00.0f }, { 7.0f }, 7.0f, 0.0f, false, { 1.0f, 1.0f }, 0.3f, { 0.f, 0.f })
 {
+	b2Body_Disable(playerRb.getBodyId());
+	b2Body_SetFixedRotation(playerRb.getBodyId(), true);
 	SDL_Texture* texture = playerSprite->getTexture();
 	prev = playerStates::Falling;
 
@@ -30,12 +30,22 @@ Sprite* Player::getSprite() {
 	return playerSprite;
 }
 const Vector2D<float>& Player::getCoordinates() {
-	return playerPosition;
+	auto pos = b2Body_GetPosition(playerRb.getBodyId());
+	Vector2D<float> t = { 1.f * pos.x, 1.f * pos.y };
+	return t;
 }
 const Vector2D<float>& Player::getDimensions() {
 	return playerScale;
 }
-const SDL_Rect& Player::getPlayerRect() { return playerWorldRect; }
+const SDL_Rect& Player::getPlayerRect() {
+	auto pos = b2Body_GetPosition(playerRb.getBodyId());
+	Vector2D<float> t = { 1.f * pos.x, 1.f * pos.y };
+	playerWorldRect.x = t.x - 6;
+	playerWorldRect.y = t.y - 16;
+	playerWorldRect.w = 12;
+	playerWorldRect.h = 16;
+	return playerWorldRect;
+}
 std::stack<SDL_Rect> Player::getStackRender() { return stckToRender; };
 void Player::playerReleaseHandler(SDL_Scancode e) {
 	if (e == SDL_SCANCODE_RIGHT) {
@@ -70,151 +80,99 @@ void Player::playerInputHandler(SDL_Scancode e) {
 
 void Player::playerForcesInputs() {
 	if (dLeft) {
-		velocity.addForce(80, 180);
+		b2Body_ApplyLinearImpulse(playerRb.getBodyId(), { -50.f, 0.f }, b2Body_GetWorldCenterOfMass(playerRb.getBodyId()), true);
 	}
 	if (dRight) {
-		velocity.addForce(80, 0);
+		b2Body_ApplyLinearImpulse(playerRb.getBodyId(), { 50.f, 0.f }, b2Body_GetWorldCenterOfMass(playerRb.getBodyId()), true);
 	}
-	if (isGrounded && dUp && lastTimeJumpedAccumulated >= jumpDelay) {
-		playerStates currentState = stateManager.getCurrentState();
-		if ((currentState == playerStates::Idle || currentState == playerStates::Running)) {
-			velocity.addForce(600, 90);
-			lastTimeJumpedAccumulated = 0;
-		}
+	if (dUp) {
+		b2Body_ApplyLinearImpulse(playerRb.getBodyId(), { 0.f, -100.f }, b2Body_GetWorldCenterOfMass(playerRb.getBodyId()), true);
 	}
-	lastTimeJumpedAccumulated += GlobalVariables::getDeltaTime();
+	//if (isGrounded && dUp && lastTimeJumpedAccumulated >= jumpDelay) {
+	//	playerStates currentState = stateManager.getCurrentState();
+	//	if ((currentState == playerStates::Idle || currentState == playerStates::Running)) {
+	//		velocity.addForce(600, 90);
+	//		lastTimeJumpedAccumulated = 0;
+	//	}
+	//}
+	//lastTimeJumpedAccumulated += GlobalVariables::getDeltaTime();
 
 }
 
-void Player::resetPlayerColliders() {
-	playerWorldRect.x = playerPosition.x;
-	playerWorldRect.y = playerPosition.y + 4;
-	playerWorldRect.w = 4;
-	playerWorldRect.h = 15;
+//bool Player::checkAreaCollision(WorldGeneration& worldGeneration) {
+//
+//	for (int i = playerPosition.x; i < playerPosition.x + playerWorldRect.w; i++) {
+//		if (i < 0) continue;
+//		for (int j = playerPosition.y; j < playerPosition.y + playerWorldRect.h + 1; j++) {
+//			if (j < 0) continue;
+//			Pixel* pix = worldGeneration.getPixelFromGlobal({ i, j });
+//			if (pix == nullptr) continue;
+//			if (pix->type->isSolid) return true;
+//		}
+//	}
+//	return false;
+//}
+//
+//bool Player::checkFeetCollision(WorldGeneration& worldGeneration) {
+//
+//	for (int i = playerWorldFeetRect.x; i < playerWorldFeetRect.x + playerWorldFeetRect.w; i++) {
+//		if (i < 0) continue;
+//		for (int j = playerWorldFeetRect.y; j < playerWorldFeetRect.y + playerWorldFeetRect.h; j++) {
+//			if (j < 0) continue;
+//
+//			Pixel* pix = worldGeneration.getPixelFromGlobal({ i, j });
+//			if (pix == nullptr) continue;
+//			if (pix->type->isSolid) return true;
+//		}
+//	}
+//	return false;
+//}
 
-	playerWorldFeetRect.x = playerPosition.x - 2;
-	playerWorldFeetRect.y = playerPosition.y + playerScale.y;
-	playerWorldFeetRect.w = 8;
-	playerWorldFeetRect.h = 6;
-
-	leftDirection.x = playerWorldRect.x - 1;
-	leftDirection.y = playerWorldRect.y + playerWorldRect.h - 8;
-	leftDirection.w = 4;
-	leftDirection.h = 8;
-
-	rightDirection.x = playerWorldRect.x + playerWorldRect.w - 3;
-	rightDirection.y = playerWorldRect.y + playerWorldRect.h - 8;
-	rightDirection.w = 4;
-	rightDirection.h = 8;
-}
-
-bool Player::checkAreaCollision(WorldGeneration& worldGeneration) {
-
-	for (int i = playerPosition.x; i < playerPosition.x + playerWorldRect.w; i++) {
-		if (i < 0) continue;
-		for (int j = playerPosition.y; j < playerPosition.y + playerWorldRect.h + 1; j++) {
-			if (j < 0) continue;
-			Pixel* pix = worldGeneration.getPixelFromGlobal({ i, j });
-			if (pix == nullptr) continue;
-			if (pix->type->isSolid) return true;
-		}
-	}
-	return false;
-}
-
-bool Player::checkFeetCollision(WorldGeneration& worldGeneration) {
-
-	for (int i = playerWorldFeetRect.x; i < playerWorldFeetRect.x + playerWorldFeetRect.w; i++) {
-		if (i < 0) continue;
-		for (int j = playerWorldFeetRect.y; j < playerWorldFeetRect.y + playerWorldFeetRect.h; j++) {
-			if (j < 0) continue;
-
-			Pixel* pix = worldGeneration.getPixelFromGlobal({ i, j });
-			if (pix == nullptr) continue;
-			if (pix->type->isSolid) return true;
-		}
-	}
-	return false;
-}
-
-int Player::highestFeetCollisionPoint(WorldGeneration& worldGeneration) {
-	SDL_Rect checkRect = (velocity.getVelocity().x > 0) ? rightDirection : leftDirection;
-	int highestSolidPixelY = 0;
-	bool collided = false;
-
-	for (int i = checkRect.x; i < checkRect.x + checkRect.w; ++i) {
-		if (i < 0) continue;
-		for (int j = checkRect.y; j < checkRect.y + checkRect.h; ++j) {
-			if (j < 0) continue;
-			Pixel* pix = worldGeneration.getPixelFromGlobal({ i, j });
-			if (pix == nullptr) continue;
-			if (pix->type->isSolid) {
-				collided = true;
-				if (highestSolidPixelY == 0 || j < highestSolidPixelY) {
-					highestSolidPixelY = j;
-				}
-			}
-		}
-	}
-
-	return highestSolidPixelY;
-}
+//int Player::highestFeetCollisionPoint(WorldGeneration& worldGeneration) {
+//	SDL_Rect checkRect = (velocity.getVelocity().x > 0) ? rightDirection : leftDirection;
+//	int highestSolidPixelY = 0;
+//	bool collided = false;
+//
+//	for (int i = checkRect.x; i < checkRect.x + checkRect.w; ++i) {
+//		if (i < 0) continue;
+//		for (int j = checkRect.y; j < checkRect.y + checkRect.h; ++j) {
+//			if (j < 0) continue;
+//			Pixel* pix = worldGeneration.getPixelFromGlobal({ i, j });
+//			if (pix == nullptr) continue;
+//			if (pix->type->isSolid) {
+//				collided = true;
+//				if (highestSolidPixelY == 0 || j < highestSolidPixelY) {
+//					highestSolidPixelY = j;
+//				}
+//			}
+//		}
+//	}
+//
+//	return highestSolidPixelY;
+//}
 
 
 void Player::collisionHandler(WorldGeneration& worldGeneration)
 {
-	if (checkFeetCollision(worldGeneration)) {
-		isGrounded = true;
-		velocity.setIsGrounded(true);
-	}
-	else {
-		isGrounded = false;
-		velocity.setIsGrounded(false);
-	}
-	lastValidPosition = playerPosition;
-	int xVel = velocity.getVelocity().x;
-	for (int tries = 0; tries < 6; tries++) {
-		resetPlayerColliders();
-		lastValidPosition = playerPosition;
-		int highestStep = 0;
-		if (std::abs(velocity.getVelocity().x) != 0) {
-			highestStep = highestFeetCollisionPoint(worldGeneration);
-			if (highestStep != 0) {
-				playerPosition.y -= 1;
-				resetPlayerColliders();
-			}
-		}
-		playerPosition.x += xVel / 6.0f;
-		if (checkAreaCollision(worldGeneration)) {
-			playerPosition = lastValidPosition;
-
-			velocity.setVelocity(0, velocity.getVelocity().y);
-			break;
-		}
-	}
-	resetPlayerColliders();
-	int yVel = velocity.getVelocity().y;
-	for (int tries = 0; tries < 6; tries++) {
-		resetPlayerColliders();
-		lastValidPosition = playerPosition;
-		playerPosition.y -= yVel / 6.0f;
-		if (checkAreaCollision(worldGeneration)) {
-			playerPosition.y = lastValidPosition.y;
-			velocity.setVelocity(velocity.getVelocity().x, 0);
-			break;
-		}
-	}
 
 }
 
 void Player::update(SDL_Renderer* renderer, WorldGeneration& worldGeneration)
 {
-	velocity.velocityTick();
-	playerForcesInputs();
-	collisionHandler(worldGeneration);
+	b2Body_Enable(playerRb.getBodyId());
 
-	resetPlayerColliders();
-	stateManager.updatePlayerState(velocity.getVelocity(), isGrounded);
+	auto pos = b2Body_GetPosition(playerRb.getBodyId());
+	Vector2D<float> t = { 1.f * pos.x, 1.f * pos.y };
+	playerRb.draw(renderer, t);
+
+	//velocity.velocityTick();
+	playerForcesInputs();
+	//collisionHandler(worldGeneration);
+
+	//resetPlayerColliders();
+	//stateManager.updatePlayerState(velocity.getVelocity(), isGrounded);
+
+
 }
 SDL_Rect Player::renderWorldToScreenCoords(SDL_Rect& rectToRender) {
 	const int camOffsetX = (GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2 - playerPosition.x;
@@ -248,24 +206,24 @@ void Player::renderPlayer(SDL_Renderer* renderer, int screenWidth) {
 
 	SDL_SetRenderDrawColor(renderer, 0, 0, 200, 255);
 	SDL_RenderCopyEx(renderer, texture, rect, dst, NULL, NULL, flip);
-	renderDebugRects(renderer);
+	//renderDebugRects(renderer);
 	delete dst;
 }
 
 void Player::renderDebugRects(SDL_Renderer* renderer) {
-	SDL_SetRenderDrawColor(renderer, 0, 0, 200, 255);
-	SDL_Rect a = renderWorldToScreenCoords(playerWorldRect);
-	SDL_RenderDrawRect(renderer, &a);
-	SDL_SetRenderDrawColor(renderer, 150, 0, 0, 255);
-	SDL_Rect b = renderWorldToScreenCoords(playerWorldFeetRect);
-	SDL_RenderDrawRect(renderer, &b);
-	SDL_SetRenderDrawColor(renderer, 0, 200, 0, 255);
-	SDL_Rect c = renderWorldToScreenCoords(rightDirection);
-	SDL_RenderDrawRect(renderer, &c);
-	SDL_SetRenderDrawColor(renderer, 255, 200, 0, 255);
-	SDL_Rect d = renderWorldToScreenCoords(leftDirection);
-	SDL_RenderDrawRect(renderer, &d);
-	SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
+	//SDL_SetRenderDrawColor(renderer, 0, 0, 200, 255);
+	//SDL_Rect a = renderWorldToScreenCoords(playerWorldRect);
+	//SDL_RenderDrawRect(renderer, &a);
+	//SDL_SetRenderDrawColor(renderer, 150, 0, 0, 255);
+	//SDL_Rect b = renderWorldToScreenCoords(playerWorldFeetRect);
+	//SDL_RenderDrawRect(renderer, &b);
+	//SDL_SetRenderDrawColor(renderer, 0, 200, 0, 255);
+	//SDL_Rect c = renderWorldToScreenCoords(rightDirection);
+	//SDL_RenderDrawRect(renderer, &c);
+	//SDL_SetRenderDrawColor(renderer, 255, 200, 0, 255);
+	//SDL_Rect d = renderWorldToScreenCoords(leftDirection);
+	//SDL_RenderDrawRect(renderer, &d);
+	//SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
 }
 
 void Player::handleCollision(SDL_Rect* colliderRect) {

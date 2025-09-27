@@ -10,6 +10,7 @@
 #include "../Textures/Animation.hpp"
 #include <stack>
 #include <map>
+#include "../../../RigidBody.hpp"
 
 class Sprite;
 class Player {
@@ -17,6 +18,7 @@ public:
 	Player(Sprite* sprite);
 	~Player();
 
+	RigidBody playerRb;
 	Sprite* getSprite();
 	const Vector2D<float>& getCoordinates();
 	const Vector2D<float>& getDimensions();

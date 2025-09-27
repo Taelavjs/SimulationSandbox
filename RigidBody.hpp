@@ -20,11 +20,12 @@ public:
 		float friction,
 		bool isStatic,
 		b2Vec2 size,
-		float radius
+		float radius,
+		b2Vec2 positionSecond = { 0.f, 0.f }
 	);
 
 	void draw(SDL_Renderer* renderer, Vector2D<float>& playerOffset);
-
+	b2BodyId getBodyId() { return bodyId; };
 private:
 	b2BodyId bodyId;
 	b2Vec2 size;

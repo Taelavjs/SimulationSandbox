@@ -11,7 +11,8 @@ RigidBody::RigidBody(
 	float friction,
 	bool isStatic,
 	b2Vec2 size,
-	float radius
+	float radius,
+	b2Vec2 positionSecond
 ) : size(size) {
 	b2BodyDef bodyDef = b2DefaultBodyDef();
 	if (!isStatic) {
@@ -35,6 +36,20 @@ RigidBody::RigidBody(
 		circle.center = position;
 		circle.radius = radius;
 		b2CreateCircleShape(bodyId, &shapeDef, &circle);
+		break;
+	}
+	case ShapeType::Capsule: {
+		b2Capsule capsule;
+		float halfHeight = size.y * 0.5f;
+		float segmentHalfLength = halfHeight - radius;
+		if (segmentHalfLength < 0.0f) {
+			segmentHalfLength = 0.0f;
+		}
+		capsule.center1 = { 1.0f, -segmentHalfLength };
+		capsule.center2 = { 1.0f,  segmentHalfLength };
+		capsule.radius = radius;
+
+		b2CreateCapsuleShape(bodyId, &shapeDef, &capsule);
 		break;
 	}
 	default:

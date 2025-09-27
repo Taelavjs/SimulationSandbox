@@ -10,6 +10,7 @@
 #include "Textures/Sprite.hpp"
 #include "./utility/ProceduralTerrainGen.hpp"
 #include "./utility/GlobalVariables.hpp"
+#include "../../WorldManager.hpp"
 
 class Sprite;
 class Pixel;
@@ -40,10 +41,9 @@ struct Timer
 
 int main(int argc, char* argv[])
 {
-	std::vector<float> pixels(GlobalVariables::chunkSize * GlobalVariables::chunkSize);
-	Game game;
 
-	game.init();
+	std::vector<float> pixels(GlobalVariables::chunkSize * GlobalVariables::chunkSize);
+
 
 
 	const int fps = 60;
@@ -52,6 +52,9 @@ int main(int argc, char* argv[])
 	double accumulated_seconds{ 0.0 };
 	int i{ 0 };
 
+	WorldManager& physicsWorld = WorldManager::GetInstance();
+	Game game;
+	game.init();
 	while (game.getRunning())
 	{
 		system_timer.tick();

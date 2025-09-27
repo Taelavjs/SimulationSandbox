@@ -237,8 +237,6 @@ void Chunk::drawSimplifiedPolygonsTexture(const std::vector<Polyline>& simplifie
 		b2ShapeDef groundShapeDef = b2DefaultShapeDef();
 		b2CreatePolygonShape(groundId, &groundShapeDef, &roundedTriangle);
 	}
-	WorldManager::GetInstance().step();
-
 	SDL_SetRenderDrawColor(renderer, 255, 255, 0, 255);
 
 	SDL_SetRenderTarget(renderer, originalTarget);

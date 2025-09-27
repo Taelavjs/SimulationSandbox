@@ -72,7 +72,7 @@ void WorldGeneration::generateBlock(SDL_Renderer* renderer) {
 		Vector2dVector result;
 		for (const auto& group : connectedLineGroups) {
 			if (group.size() < 3) continue; // Skip if too few vertices for a polygon
-			std::vector<Vector2D<float>> simplified = Douglas::DouglasPeucker(group, 1.0f);
+			std::vector<Vector2D<float>> simplified = Douglas::DouglasPeucker(group, 0.3f);
 			if (group.front() == group.back() && simplified.front() != simplified.back()) {
 				simplified.push_back(simplified.front());
 			}
