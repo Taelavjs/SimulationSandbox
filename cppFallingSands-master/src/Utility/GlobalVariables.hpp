@@ -14,7 +14,7 @@ public:
 	static const int subChunkSizeY;
 
 	static inline double getDeltaTime() {
-		return deltaTime;
+		return std::min(deltaTime, 1.0);
 	}
 
 	static inline void setDeltaTime(double time) {

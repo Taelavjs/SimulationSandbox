@@ -11,17 +11,34 @@
 #include <stack>
 #include <map>
 #include "../../../RigidBody.hpp"
-
 class Sprite;
 
 class PlayerAnchor {
 public:
+	PlayerAnchor(b2Vec2 playerCenter, const float yOff, const float xOff, const b2Vec2 castDirection)
+		: f(castDirection), xOffset(xOff), yOffset(yOff), playerCenter(playerCenter)
+	{
+	}
+public:
+	const float xOffset;
+	const float yOffset;
+	b2Vec2 playerCenter;
+
+	b2Vec2 getAnchorPosition() {
+		return { playerCenter.x + xOffset, playerCenter.y + yOffset };
+	}
+
+	void updateAnchorPosition(b2Vec2 updatedCenterPlayer) {
+		playerCenter = updatedCenterPlayer;
+	}
+
 	class Raycast {
 	public:
 		Raycast(b2Vec2 rayDirection)
 			: rayDirection(rayDirection)
 		{
 		}
+
 		int r1 = std::rand() % 256;
 		int g1 = std::rand() % 256;
 		int b1 = std::rand() % 256;
@@ -61,38 +78,48 @@ public:
 		}
 
 		void drawRay(SDL_Renderer* renderer, b2Vec2 start, b2Vec2 playerCenter) {
-			// Convert physics units to pixels
-			int startX = static_cast<int>(start.x);
-			int startY = static_cast<int>(start.y);
-
-			int endX = static_cast<int>((start.x + rayDirection.x));
-			int endY = static_cast<int>((start.y + rayDirection.y));
-
-			SDL_SetRenderDrawColor(renderer, r1, g1, b1, 255);
-			SDL_RenderDrawLine(renderer,
-				(startX)+((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2) - playerCenter.x,
-				(startY)+((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2) - playerCenter.y,
-				(endX)+((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2) - playerCenter.x,
-				(endY)+((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2) - playerCenter.y);
-
-			// --- Update endX/endY ---
-			endX = static_cast<int>((start.x - rayDirection.x));
-			endY = static_cast<int>((start.y - rayDirection.y));
-
-			SDL_SetRenderDrawColor(renderer, r2, g2, b2, 255);
-			SDL_RenderDrawLine(renderer,
-				(startX)+((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2) - playerCenter.x,
-				(startY)+((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2) - playerCenter.y,
-				(endX)+((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2) - playerCenter.x,
-				(endY)+((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2) - playerCenter.y);
-
+			float startX = start.x;
+			float startY = start.y;
+			float endX = start.x + rayDirection.x;
+			float endY = start.y + rayDirection.y;
+			if (isPositiveEnabled) {
+				SDL_SetRenderDrawColor(renderer, r1, g1, b1, 255);
+				SDL_RenderDrawLineF(renderer,
+					(startX)+((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2) - playerCenter.x,
+					(startY)+((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2) - playerCenter.y,
+					(endX)+((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2) - playerCenter.x,
+					(endY)+((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2) - playerCenter.y);
+			}
+			endX = ((start.x - rayDirection.x));
+			endY = ((start.y - rayDirection.y));
+			if (isNegativeEnabled) {
+				SDL_SetRenderDrawColor(renderer, r2, g2, b2, 255);
+				SDL_RenderDrawLine(renderer,
+					(startX)+((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2) - playerCenter.x,
+					(startY)+((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2) - playerCenter.y,
+					(endX)+((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2) - playerCenter.x,
+					(endY)+((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2) - playerCenter.y);
+			}
 			SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
 		}
 
+		void setPositiveEnabled(bool enbaled) {
+			isPositiveEnabled = enbaled;
+		}
+		bool getPositiveEnabled() {
+			return isPositiveEnabled;
+		}
 
-
+		void setNegativeEnabled(bool enbaled) {
+			isNegativeEnabled = enbaled;
+		}
+		bool getNegativeEnabled() {
+			return isNegativeEnabled;
+		}
 	private:
 		const b2Vec2 rayDirection;
+		bool isPositiveEnabled{ true };
+		bool isNegativeEnabled{ true };
 
 		static float MyCastCallback(b2ShapeId shapeId, b2Vec2 point, b2Vec2 normal, float fraction, void* userContext) {
 			MyRayCastContext* context = static_cast<MyRayCastContext*>(userContext);
@@ -108,27 +135,8 @@ public:
 		}
 	};
 	Raycast f;
-
-public:
-	const float xOffset;
-	const float yOffset;
-	b2Vec2 playerCenter;
-
-public:
-	PlayerAnchor(b2Vec2 playerCenter, const float yOff, const float xOff, const b2Vec2 castDirection)
-		: f(castDirection), xOffset(xOff), yOffset(yOff), playerCenter(playerCenter)
-	{
-
-	}
-
-	b2Vec2 getAnchorPosition() {
-		return { playerCenter.x + xOffset, playerCenter.y + yOffset };
-	}
-
-	void updateAnchorPosition(b2Vec2 updatedCenterPlayer) {
-		playerCenter = updatedCenterPlayer;
-	}
 };
+
 
 class Player {
 public:
@@ -170,9 +178,6 @@ private:
 	PlayerStateManager stateManager;
 	playerStates prev;
 
-	float jumpDelay{ 0.5f };
-	float lastTimeJumpedAccumulated{ 1.0f };
-
 private:
 	Vector2D<float> positionPlayerCenter{ 0.0f, -0.0f };
 	Vector2D<float> lastValidPosition{ 0.0f, -0.0f };
@@ -184,7 +189,22 @@ private:
 	PlayerAnchor leftTorsoAnchor;
 	PlayerAnchor rightTorsoAnchor;
 	PlayerAnchor centerAnchor;
+	void checkAreaCollision();
+	void updatePlayerPositionWithVelocity();
+	float xVelocity{ 0 };
+	float xAcceleration{ 720.0f };
+	float transitionSpeed{ 3.8f };
+	float desired_velocity{ 205.0f };
+	void JumpHandling();
 
+	float yVelocity{ 0 };
+	float jumpTimeElapsed{ 0.f };
+	float jumpDelay{ 0.5f };
+
+	float jumpHeight{ 15 };
+	float timeToApex{ 0.3f };
+	float gravity{ 0.f };
+	float initJumpVelocity;
 };
 
 #endif /* PLAYER_HPP */
