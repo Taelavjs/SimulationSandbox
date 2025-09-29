@@ -101,7 +101,7 @@ void Rendering::ShowSubchunks(uint32_t* pixels, const int& row, const int& col) 
 }
 
 void Rendering::renderPlayer(Player* player) {
-	SDL_Rect AABB = player->getPlayerRect();
+	SDL_Rect AABB = player->getPlayerPositionRect();
 	player->renderPlayer(renderer, GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth);
 	std::stack<SDL_Rect> toRender = player->getStackRender();
 	//while (!toRender.empty()) {

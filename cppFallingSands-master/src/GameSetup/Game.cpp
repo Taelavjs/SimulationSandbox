@@ -82,8 +82,8 @@ void Game::handleEvents()
 	if (e)
 	{
 		SDL_GetMouseState(&xScreen, &yScreen);
-		int x = static_cast<int>((xScreen / GlobalVariables::rendererScale) - ((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2) + player->getPlayerRect().x);
-		int y = static_cast<int>((yScreen / GlobalVariables::rendererScale) - ((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2) + player->getPlayerRect().y);
+		int x = static_cast<int>((xScreen / GlobalVariables::rendererScale) - ((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2) + player->getPlayerPositionRect().x);
+		int y = static_cast<int>((yScreen / GlobalVariables::rendererScale) - ((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2) + player->getPlayerPositionRect().y);
 		if (e[SDL_SCANCODE_P])
 		{
 			setRunning(false);
@@ -252,16 +252,16 @@ void Game::render()
 {
 	for (auto& ch : worldGeneration.getVecStore()) {
 		auto& rect = ch.second.getDirtyRect();
-		ch.second.render(Rendering::getRenderer(), player->getPlayerRect());
-		ch.second.UpdateChunkRenderLocation(player->getPlayerRect());
-		ch.second.RenderDirtyRectToTexture(player->getPlayerRect());
-		ch.second.SDLRenderFunctions(Rendering::getRenderer(), player->getPlayerRect());
+		ch.second.render(Rendering::getRenderer(), player->getPlayerPositionRect());
+		ch.second.UpdateChunkRenderLocation(player->getPlayerPositionRect());
+		ch.second.RenderDirtyRectToTexture(player->getPlayerPositionRect());
+		ch.second.SDLRenderFunctions(Rendering::getRenderer(), player->getPlayerPositionRect());
 		rect.reset();
 	}
 
 	isFirstRun == false;
 	Rendering::renderPlayer(player);
-	renderRigidBodies({ 1.f * player->getPlayerRect().x, 1.f * player->getPlayerRect().y });
+	renderRigidBodies({ 1.f * player->getPlayerPositionRect().x, 1.f * player->getPlayerPositionRect().y });
 	Rendering::showRendering();
 }
 
