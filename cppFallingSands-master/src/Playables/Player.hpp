@@ -36,10 +36,22 @@ public:
 			bool hit = false;
 		};
 
-		MyRayCastContext castRayDownward(b2Vec2 startAnchor, b2WorldId myWorldId, b2QueryFilter viewFilter) {
+		MyRayCastContext castRayPositive(b2Vec2 startAnchor, b2WorldId myWorldId, b2QueryFilter viewFilter) {
 			b2Vec2 destination = {
 				startAnchor.x + rayDirection.x,
 				startAnchor.y + rayDirection.y
+			};
+			b2Vec2 translation = b2Sub(destination, startAnchor);
+			MyRayCastContext context = {};
+			b2World_CastRay(myWorldId, startAnchor, translation, viewFilter, &Raycast::MyCastCallback, &context);
+
+			return context;
+		}
+
+		MyRayCastContext castRayNegative(b2Vec2 startAnchor, b2WorldId myWorldId, b2QueryFilter viewFilter) {
+			b2Vec2 destination = {
+				startAnchor.x - rayDirection.x,
+				startAnchor.y - rayDirection.y
 			};
 			b2Vec2 translation = b2Sub(destination, startAnchor);
 			MyRayCastContext context = {};
@@ -77,6 +89,8 @@ public:
 			SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
 		}
 
+
+
 	private:
 		const b2Vec2 rayDirection;
 
@@ -109,6 +123,10 @@ public:
 
 	b2Vec2 getAnchorPosition() {
 		return { playerCenter.x + xOffset, playerCenter.y + yOffset };
+	}
+
+	void updateAnchorPosition(b2Vec2 updatedCenterPlayer) {
+		playerCenter = updatedCenterPlayer;
 	}
 };
 
@@ -156,8 +174,8 @@ private:
 	float lastTimeJumpedAccumulated{ 1.0f };
 
 private:
-	Vector2D<float> positionPlayerCenter{ 0.0f, -22.0f };
-	Vector2D<float> lastValidPosition{ 0.0f, -22.0f };
+	Vector2D<float> positionPlayerCenter{ 0.0f, -0.0f };
+	Vector2D<float> lastValidPosition{ 0.0f, -0.0f };
 	SDL_Rect positionRectTopLeft;
 	SDL_Rect playerWorldFeetRect;
 	SDL_Rect leftDirection;

@@ -5,6 +5,7 @@
 #include <string>
 #include <tuple>
 #include "../../../RigidBody.hpp"
+#include "../../../WorldManager.hpp"
 
 
 Player::Player(Sprite* sprite) :
@@ -13,12 +14,12 @@ Player::Player(Sprite* sprite) :
 	playerScale(16, 16),
 	positionRectTopLeft(),
 	playerWorldFeetRect(),
-	leftTorsoAnchor({ 0.f, 0.f }, 0.f, 3.f, { 0.0, 5.0f }),
-	rightTorsoAnchor({ 0.f, 0.f }, 0.f, -3.f, { 0.0, 5.0f }),
-	centerAnchor({ 0.f, 0.f }, 0.f, 0.f, { 3.5, 0.0f })
+	leftTorsoAnchor({ 5.f, 0.f }, 0.f, 3.f, { 0.0, 8.0f }),
+	rightTorsoAnchor({ 5.f, 0.f }, 0.f, -3.f, { 0.0, 8.0f }),
+	centerAnchor({ 5.f, 0.f }, 0.f, 0.f, { 3.5, 0.0f })
 {
-	positionPlayerCenter.x = 0;
-	positionPlayerCenter.y = 0;
+	positionPlayerCenter.x = 5.f;
+	positionPlayerCenter.y = 0.f;
 
 	// Players Width
 	positionRectTopLeft.w = 6;
@@ -94,11 +95,38 @@ const SDL_Rect& Player::getPlayerPositionRect() {
 
 void Player::update(SDL_Renderer* renderer, WorldGeneration& worldGeneration)
 {
+	positionPlayerCenter.y += .5f;
+	positionPlayerCenter.x += .5f;
+	leftTorsoAnchor.updateAnchorPosition({ positionPlayerCenter.x, positionPlayerCenter.y });
+	rightTorsoAnchor.updateAnchorPosition({ positionPlayerCenter.x, positionPlayerCenter.y });
+	centerAnchor.updateAnchorPosition({ positionPlayerCenter.x, positionPlayerCenter.y });
+	PlayerAnchor::Raycast::MyRayCastContext leftFoot =
+		leftTorsoAnchor.f.castRayPositive(
+			leftTorsoAnchor.getAnchorPosition(),
+			WorldManager::GetInstance().GetWorldId(),
+			b2DefaultQueryFilter()
+		);
+	PlayerAnchor::Raycast::MyRayCastContext rightFoot =
+		rightTorsoAnchor.f.castRayPositive(
+			rightTorsoAnchor.getAnchorPosition(),
+			WorldManager::GetInstance().GetWorldId(),
+			b2DefaultQueryFilter()
+		);
+	if (leftFoot.hit || rightFoot.hit) {
+		if (leftFoot.hit && rightFoot.hit) {
+			positionPlayerCenter.y = std::min(leftFoot.point.y, rightFoot.point.y) - positionRectTopLeft.h / 2;
+		}
+		else if (leftFoot.hit) {
+			positionPlayerCenter.y = leftFoot.point.y - positionRectTopLeft.h / 2;
+		}
+		else {
+			positionPlayerCenter.y = rightFoot.point.y - positionRectTopLeft.h / 2;
+		}
 
-
+	}
 	// Update players positioning rect for use elsewhere and offputting camera coords
-	positionRectTopLeft.x = positionPlayerCenter.x + positionRectTopLeft.w / 2;
-	positionRectTopLeft.y = positionPlayerCenter.y + positionRectTopLeft.h / 2;
+	positionRectTopLeft.x = positionPlayerCenter.x - positionRectTopLeft.w / 2;
+	positionRectTopLeft.y = positionPlayerCenter.y - positionRectTopLeft.h / 2;
 }
 SDL_Rect Player::renderWorldToScreenCoords(SDL_Rect& rectToRender) {
 	const int camOffsetX = (GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2 - positionPlayerCenter.x;
@@ -120,7 +148,11 @@ void Player::renderPlayer(SDL_Renderer* renderer, int screenWidth) {
 	SDL_Texture* texture = playerSprite->getTexture();
 	const SDL_Rect* rect = animations[stateManager.getCurrentState()].play();
 
-	SDL_Rect dst = SDL_Rect{ -(positionRectTopLeft.w / 2) + (GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2, -(positionRectTopLeft.h / 2) + (GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2, (int)positionRectTopLeft.w, (int)positionRectTopLeft.h };
+	SDL_Rect dst = SDL_Rect{
+		-(positionRectTopLeft.w / 2) + (GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2,
+		-(positionRectTopLeft.h / 2) + (GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2,
+		positionRectTopLeft.w,
+		positionRectTopLeft.h };
 
 	SDL_RendererFlip flip;
 	if (isFlipTexture()) {

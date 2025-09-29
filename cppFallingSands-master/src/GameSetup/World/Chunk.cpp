@@ -120,8 +120,8 @@ void Chunk::UpdateChunkRenderLocation(const SDL_Rect& playerRect) {
 		GlobalVariables::chunkSize
 	};
 
-	dstRect.x -= playerRect.x - ((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2);
-	dstRect.y -= playerRect.y - ((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2);
+	dstRect.x -= (playerRect.x + playerRect.w / 2) - ((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2);
+	dstRect.y -= (playerRect.y + playerRect.h / 2) - ((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2);
 }
 
 void Chunk::resetPixels(const uint32_t& blackColor) {
