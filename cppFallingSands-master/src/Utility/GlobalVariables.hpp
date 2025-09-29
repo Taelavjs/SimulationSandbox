@@ -6,12 +6,13 @@
 class GlobalVariables {
 public:
 	static const int fps;
-	const static inline int chunkSize{ 32 };
-	static const int worldChunkWidth{ 16 };
+	const static inline int chunkSize{ 16 };
+	static const int worldChunkWidth{ 64 };
 	static const int rendererScale;
 	static const std::string title;
 	static const int subChunkSizeX;
 	static const int subChunkSizeY;
+	static const int noiseScalingFactor{ 2 };
 
 	static inline double getDeltaTime() {
 		return std::min(deltaTime, 1.0);

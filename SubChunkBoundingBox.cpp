@@ -40,3 +40,4 @@ void chunkBoundingBox::resetWorkingRect() {
 	wmaxX = -1;
 	wmaxY = -1;
 }
+

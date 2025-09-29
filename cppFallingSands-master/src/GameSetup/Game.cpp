@@ -195,12 +195,6 @@ void Game::worker(const Vector2D<int>& globalChunk, const Vector2D<float>& playe
 
 		for (int col = globalChunk.x * GlobalVariables::chunkSize + minCol; col <= globalChunk.x * GlobalVariables::chunkSize + maxCol; ++col) {
 			const Sint16 globalCol = globalChunk.x * GlobalVariables::chunkSize + col;
-
-			//float distance = std::sqrt(std::pow(playerCoords.x - globalCol, 2) + std::pow(playerCoords.y - globalRow, 2));
-
-			//if (distance > 200.0f) {
-			//	continue;
-			//}
 			updateSequence(row, col);
 		}
 	}
@@ -210,8 +204,15 @@ void Game::worker(const Vector2D<int>& globalChunk, const Vector2D<float>& playe
 
 void Game::MultiThreadWorker(const int startIndex, const int startYIndex,
 	const Vector2D<float>& playerCoords) {
+
+	const Vector2D<int> playerCurrentChunk = {
+		(int)playerCoords.x / GlobalVariables::chunkSize,
+		(int)playerCoords.y / GlobalVariables::chunkSize,
+	};
 	for (int i = startIndex; i < GlobalVariables::worldChunkWidth; i += 2) {
+		if (std::abs(playerCurrentChunk.x - i) > 5) continue;
 		for (int j = startYIndex; j < GlobalVariables::worldChunkWidth; j += 2) {
+			if (std::abs(playerCurrentChunk.y - j) > 5) continue;
 			chunkBoundingBox& box = worldGeneration.getVecStore()[{i, j}].getDirtyRect();
 			if (isFirstRun || box.getIsDirty()) {
 				threadPool.enqueue([this, &box, playerCoords, i, j]() {
@@ -252,10 +253,18 @@ void Game::render()
 {
 	for (auto& ch : worldGeneration.getVecStore()) {
 		auto& rect = ch.second.getDirtyRect();
-		ch.second.render(Rendering::getRenderer(), player->getPlayerPositionRect());
-		ch.second.UpdateChunkRenderLocation(player->getPlayerPositionRect());
-		ch.second.RenderDirtyRectToTexture(player->getPlayerPositionRect());
-		ch.second.SDLRenderFunctions(Rendering::getRenderer(), player->getPlayerPositionRect());
+		const auto& playerPositionRect = player->getPlayerPositionRect();
+		const Vector2D<int> playerCurrentChunk = {
+			(int)playerPositionRect.x / GlobalVariables::chunkSize,
+			(int)playerPositionRect.y / GlobalVariables::chunkSize
+		};
+		if (std::abs(ch.first.x - playerCurrentChunk.x) > 5) continue;
+		if (std::abs(ch.first.y - playerCurrentChunk.y) > 5) continue;
+
+		ch.second.render(Rendering::getRenderer(), playerPositionRect);
+		ch.second.UpdateChunkRenderLocation(playerPositionRect);
+		ch.second.RenderDirtyRectToTexture(playerPositionRect);
+		ch.second.SDLRenderFunctions(Rendering::getRenderer(), playerPositionRect);
 		rect.reset();
 	}
 

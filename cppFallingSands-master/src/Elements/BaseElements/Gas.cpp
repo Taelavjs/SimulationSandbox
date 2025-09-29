@@ -14,6 +14,7 @@ void Gas::update(int row, int col, WorldGeneration& worldGeneration) {
 	bool moved = false;
 
 	while (moveCount < maxMove) {
+		if (row - 1 == GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) break;
 		Pixel*& pixBelow = worldGeneration.getPixelFromGlobal(Vector2D(col, row - 1));
 		if (row - 1 >= 0 && pixBelow == nullptr) {
 			worldGeneration.swapTwoValues(Vector2D(col, row), Vector2D(col, row - 1));
