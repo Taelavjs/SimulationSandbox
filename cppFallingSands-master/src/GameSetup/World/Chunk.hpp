@@ -41,6 +41,7 @@ public:
 	void RenderDirtyRectToTexture(const SDL_Rect& playerRect);
 	void UpdateChunkRenderLocation(const SDL_Rect& playerRect);
 	void drawSimplifiedPolygonsTexture(const std::vector<Polyline>& simplified_polygons, Vector2dVector tris, SDL_Renderer* renderer);
+	void updateb2ChunkRb();
 private:
 	Pixel* vec[GlobalVariables::chunkSize][GlobalVariables::chunkSize];
 	Vector2D<int> globalCoords;

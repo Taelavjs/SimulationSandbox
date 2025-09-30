@@ -8,6 +8,9 @@
 #include <box2d/box2d.h>
 #include <set>
 #include "../../../../WorldManager.hpp"
+#include "../../Algorithm/MarchingSquares.hpp"
+#include "../../Algorithm/Douglas.hpp"
+#include "../Rendering.hpp"
 
 // Instantion and deletion
 
@@ -245,6 +248,44 @@ void Chunk::drawSimplifiedPolygonsTexture(const std::vector<Polyline>& simplifie
 int Chunk::size() {
 	return GlobalVariables::chunkSize;
 }
+
+void Chunk::updateb2ChunkRb() {
+	std::vector<std::vector<Vector2D<float>>> simplifiedPolyLines;
+	const Vector2D<int> currentCoords = globalCoords;
+	std::stack<std::pair<Vector2D<float>, Vector2D<float>>> marchingSquaresResults = MarchingSquares::run(*this);
+	std::vector<std::pair<Vector2D<float>, Vector2D<float>>> segments;
+	while (!marchingSquaresResults.empty()) {
+		segments.push_back(marchingSquaresResults.top());
+		marchingSquaresResults.pop();
+	}
+
+	std::unordered_map<Vector2D<float>, std::vector<Vector2D<float>>> adjacency;
+	for (auto& [p1, p2] : segments) {
+		adjacency[p1].push_back(p2);
+		adjacency[p2].push_back(p1);
+	}
+
+	auto connectedLineGroups = Douglas::SegmentingLines(adjacency);
+	std::vector<std::vector<Vector2D<float>>> allSimplifiedPolylines;
+	Vector2dVector a;
+	Vector2dVector result;
+	for (const auto& group : connectedLineGroups) {
+		if (group.size() < 3) continue;
+		std::vector<Vector2D<float>> simplified = Douglas::DouglasPeucker(group, 0.05f);
+		if (group.front() == group.back() && simplified.front() != simplified.back()) {
+			simplified.push_back(simplified.front());
+		}
+		if (simplified.size() < 3) continue;
+
+		for (const auto& val : simplified) {
+			a.push_back(Vector2d(val.x, val.y));
+		}
+		Triangulate::Process(a, result);
+	}
+	drawSimplifiedPolygonsTexture(simplifiedPolyLines, result, Rendering::getRenderer());
+}
+
+
 Pixel** Chunk::operator[](int x) { return vec[x]; }
 chunkBoundingBox& Chunk::getDirtyRect() { return dirtyRec; };
 SDL_Texture* Chunk::getTexture() { return texture; };
