@@ -24,7 +24,7 @@ bool Pixel::hit() {
 	return hp <= 0;
 }
 
-bool Pixel::fireTick(WorldGeneration& worldGeneration, const int& row, const int& col) {
+bool Pixel::fireTick(WorldGeneration& worldGeneration, const int& row, const int& col, Pixel* smokePtr) {
 	if (!getOnFire()) {
 		return false;
 	}
@@ -55,7 +55,7 @@ bool Pixel::fireTick(WorldGeneration& worldGeneration, const int& row, const int
 			}
 			else if (ptrToNeighbor->type->isFlammable && !ptrToNeighbor->type->isFlammable) {
 				if (ptrToNeighbor->hit()) {
-					worldGeneration.burntSmoke(neighborRow, neighborCol);
+					worldGeneration.burntSmoke(neighborRow, neighborCol, smokePtr);
 				}
 			}
 		}

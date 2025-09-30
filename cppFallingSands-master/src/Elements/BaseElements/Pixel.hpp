@@ -63,7 +63,7 @@ public:
 	// FIRE FUNCTIONALITY
 	virtual void ignite();
 	virtual bool hit();
-	virtual bool fireTick(WorldGeneration& worldGeneration, const int& row, const int& col);
+	virtual bool fireTick(WorldGeneration& worldGeneration, const int& row, const int& col, Pixel* smokePtr);
 };
 
 #endif // PIXEL_HPP

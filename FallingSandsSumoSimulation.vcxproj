@@ -172,6 +172,7 @@
     <ClInclude Include="resource.h" />
     <ClInclude Include="RigidBody.hpp" />
     <ClInclude Include="SubChunkBoundingBox.hpp" />
+    <ClInclude Include="TerrainGenerator.hpp" />
     <ClInclude Include="ThreadPool.hpp" />
     <ClInclude Include="triangulate.h" />
     <ClInclude Include="WorldManager.hpp" />
@@ -225,6 +226,7 @@
     <ClCompile Include="PlayerRaycasts.cpp" />
     <ClCompile Include="RigidBody.cpp" />
     <ClCompile Include="SubChunkBoundingBox.cpp" />
+    <ClCompile Include="TerrainGenerator.cpp" />
     <ClCompile Include="triangulate.cpp" />
     <ClCompile Include="WorldManager.cpp" />
   </ItemGroup>

@@ -57,6 +57,10 @@ private:
 	Oil* oil;
 	Napalm* napalm;
 
+	TerrainGenerator terrainGenerator;
+
+
+
 	bool isRunning;
 	WorldGeneration worldGeneration;
 

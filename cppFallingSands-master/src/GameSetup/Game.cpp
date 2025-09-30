@@ -31,7 +31,8 @@ Game::Game()
 	napalm(new Napalm(&napalmType)),
 	smoke(new Smoke(&smokeType)),
 
-	worldGeneration(sand, water, rock, smoke, napalm, oil) {
+	terrainGenerator(sand, water, rock, smoke, napalm, oil),
+	worldGeneration() {
 
 	// Initializing keyboard state
 	SDL_GetKeyboardState(&numKeys);
@@ -45,12 +46,7 @@ Game::Game()
 
 Game::~Game()
 {
-	delete sand;
-	delete water;
-	delete rock;
-	delete oil;
-	delete smoke;
-	delete napalm;
+
 }
 
 void Game::init()
@@ -65,7 +61,7 @@ void Game::init()
 	int cols{ 8 };
 	Sprite* playerSprite = new Sprite(playerSpritePath, width, height, rows, cols);
 	player = new Player(playerSprite);
-	worldGeneration.generateBlock(Rendering::getRenderer());
+	terrainGenerator.generateBlock(Rendering::getRenderer(), worldGeneration.getVecStore());
 
 
 }
@@ -176,9 +172,9 @@ void Game::updateSequence(const int& row, const int& col)
 			worldGeneration.forceUpdatePixelFromGlobal({ col, row });
 		}
 
-		if (worldGeneration.getPixelFromGlobal(Vector2D(col, row))->fireTick(worldGeneration, row, col))
+		if (worldGeneration.getPixelFromGlobal(Vector2D(col, row))->fireTick(worldGeneration, row, col, terrainGenerator.getSmokePtr()))
 		{
-			worldGeneration.burntSmoke(row, col);
+			worldGeneration.burntSmoke(row, col, terrainGenerator.getSmokePtr());
 			return;
 		};
 	}

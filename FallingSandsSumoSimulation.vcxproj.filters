@@ -150,6 +150,9 @@
     <ClInclude Include="PlayerAnchor.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="TerrainGenerator.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="SDL2 Template.rc">
@@ -279,6 +282,9 @@
     </ClCompile>
     <ClCompile Include="PlayerRaycasts.cpp">
       <Filter>Source Files\Playables</Filter>
+    </ClCompile>
+    <ClCompile Include="TerrainGenerator.cpp">
+      <Filter>Source Files\GameSetup</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>
