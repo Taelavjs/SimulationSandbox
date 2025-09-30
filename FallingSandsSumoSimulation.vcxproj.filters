@@ -144,6 +144,12 @@
     <ClInclude Include="PlayerMovement.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="PlayerRaycasts.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="PlayerAnchor.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="SDL2 Template.rc">
@@ -269,6 +275,9 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="PlayerMovement.cpp">
+      <Filter>Source Files\Playables</Filter>
+    </ClCompile>
+    <ClCompile Include="PlayerRaycasts.cpp">
       <Filter>Source Files\Playables</Filter>
     </ClCompile>
   </ItemGroup>

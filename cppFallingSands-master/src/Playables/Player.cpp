@@ -7,7 +7,7 @@
 #include "../../../RigidBody.hpp"
 #include "../../../WorldManager.hpp"
 #include <algorithm>
-
+#include "../../../PlayerRaycasts.hpp"
 
 Player::Player(Sprite* sprite) :
 	playerSprite(sprite),
@@ -15,9 +15,7 @@ Player::Player(Sprite* sprite) :
 	playerScale(16, 16),
 	positionRectTopLeft(),
 	playerWorldFeetRect(),
-	leftTorsoAnchor({ 5.f, 0.f }, 0.f, 3.f, { 0.0, 8.0f }),
-	rightTorsoAnchor({ 5.f, 0.f }, 0.f, -3.f, { 0.0, 8.0f }),
-	centerAnchor({ 5.f, 0.f }, 0.f, 0.f, { 6.0f, 0.0f }),
+	playerCollision({ { 5.f, 0.f }, 0.f, 3.f, { 0.0, 8.0f } }, { { 5.f, 0.f }, 0.f, -3.f, { 0.0, 8.0f } }, { { 5.f, 0.f }, 0.f, 0.f, { 6.0f, 0.0f } }),
 	movementHandler(
 		205.f,
 		720.0f,
@@ -117,40 +115,22 @@ void Player::JumpHandling() {
 
 void Player::checkAreaCollision() {
 	RayCastContext leftFoot;
-	if (leftTorsoAnchor.f.getPositiveEnabled()) {
-		leftFoot = leftTorsoAnchor.f.castRayPositive(
-			leftTorsoAnchor.getAnchorPosition(),
-			WorldManager::GetInstance().GetWorldId(),
-			b2DefaultQueryFilter());
+	if (playerCollision.isLeftFootEnabled()) {
+		leftFoot = playerCollision.findLeftFootContext();
 	}
 
 	RayCastContext rightFoot;
-	if (rightTorsoAnchor.f.getPositiveEnabled()) {
-		rightFoot = rightTorsoAnchor.f.castRayPositive(
-			rightTorsoAnchor.getAnchorPosition(),
-			WorldManager::GetInstance().GetWorldId(),
-			b2DefaultQueryFilter());
+	if (playerCollision.isRightFootEnabled()) {
+		rightFoot = playerCollision.findRightFootContext();
 	}
 
-	RayCastContext rightWall = centerAnchor.f.castRayPositive(
-		centerAnchor.getAnchorPosition(),
-		WorldManager::GetInstance().GetWorldId(),
-		b2DefaultQueryFilter());
+	RayCastContext rightWall = playerCollision.findRightWallContext();
 
-	RayCastContext leftWall = centerAnchor.f.castRayNegative(
-		centerAnchor.getAnchorPosition(),
-		WorldManager::GetInstance().GetWorldId(),
-		b2DefaultQueryFilter());
+	RayCastContext leftWall = playerCollision.findLeftWallContext();
 
-	RayCastContext rightCeiling = rightTorsoAnchor.f.castRayNegative(
-		rightTorsoAnchor.getAnchorPosition(),
-		WorldManager::GetInstance().GetWorldId(),
-		b2DefaultQueryFilter());
+	RayCastContext rightCeiling = playerCollision.findRightCeilingContext();
 
-	RayCastContext leftCeiling = leftTorsoAnchor.f.castRayNegative(
-		rightTorsoAnchor.getAnchorPosition(),
-		WorldManager::GetInstance().GetWorldId(),
-		b2DefaultQueryFilter());
+	RayCastContext leftCeiling = playerCollision.findLeftCeilingContext();
 	if (leftCeiling.hit || rightCeiling.hit) {
 		if (movementHandler.getYVelocity() < 0) {
 			movementHandler.setYVelocity(0.5f);
@@ -169,13 +149,13 @@ void Player::checkAreaCollision() {
 
 	if (dUp && isGrounded && !leftCeiling.hit && !rightCeiling.hit) {
 		JumpHandling();
-		leftTorsoAnchor.f.setPositiveEnabled(false);
-		rightTorsoAnchor.f.setPositiveEnabled(false);
+		playerCollision.setLeftFootEnabled(false);
+		playerCollision.setRightFootEnabled(false);
 		std::cout << "Jumped" << '\n';
 	}
 	else {
-		leftTorsoAnchor.f.setPositiveEnabled(true);
-		rightTorsoAnchor.f.setPositiveEnabled(true);
+		playerCollision.setLeftFootEnabled(true);
+		playerCollision.setRightFootEnabled(true);
 	}
 
 	if (leftFoot.hit || rightFoot.hit) {
@@ -218,10 +198,7 @@ void Player::checkAreaCollision() {
 void Player::update(SDL_Renderer* renderer, WorldGeneration& worldGeneration)
 {
 	movementHandler.gravityTick(GlobalVariables::getDeltaTime());
-	leftTorsoAnchor.updateAnchorPosition({ positionPlayerCenter.x, positionPlayerCenter.y });
-	rightTorsoAnchor.updateAnchorPosition({ positionPlayerCenter.x, positionPlayerCenter.y });
-	centerAnchor.updateAnchorPosition({ positionPlayerCenter.x, positionPlayerCenter.y });
-
+	playerCollision.UpdateAnchorsPositions({ positionPlayerCenter.x, positionPlayerCenter.y });
 	checkAreaCollision();
 	updatePlayerPositionWithVelocity();
 	std::cout << positionPlayerCenter.x << " : " << positionPlayerCenter.y << " : " << movementHandler.getXVelocity() << " : " << movementHandler.getYVelocity() << '\n';
@@ -266,9 +243,7 @@ void Player::renderPlayer(SDL_Renderer* renderer, int screenWidth) {
 	}
 	SDL_SetRenderDrawColor(renderer, 0, 0, 200, 255);
 	SDL_RenderCopyEx(renderer, texture, rect, &dst, NULL, NULL, flip);
-	leftTorsoAnchor.f.drawRay(renderer, leftTorsoAnchor.getAnchorPosition(), leftTorsoAnchor.playerCenter);
-	rightTorsoAnchor.f.drawRay(renderer, rightTorsoAnchor.getAnchorPosition(), rightTorsoAnchor.playerCenter);
-	centerAnchor.f.drawRay(renderer, centerAnchor.getAnchorPosition(), centerAnchor.playerCenter);
+	playerCollision.DrawAnchors(renderer);
 }
 
 bool Player::isFlipTexture() {
