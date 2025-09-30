@@ -17,16 +17,23 @@ Player::Player(Sprite* sprite) :
 	playerWorldFeetRect(),
 	leftTorsoAnchor({ 5.f, 0.f }, 0.f, 3.f, { 0.0, 8.0f }),
 	rightTorsoAnchor({ 5.f, 0.f }, 0.f, -3.f, { 0.0, 8.0f }),
-	centerAnchor({ 5.f, 0.f }, 0.f, 0.f, { 6.0f, 0.0f })
+	centerAnchor({ 5.f, 0.f }, 0.f, 0.f, { 6.0f, 0.0f }),
+	movementHandler(
+		205.f,
+		720.0f,
+		205.f,
+		120.f,
+		3.8f,
+		9.8f,
+		3.f * 0.3f,
+		256.f,
+		0.3f,
+		4.9f,
+		15.f
+	)
 {
 	positionPlayerCenter.x = 5.f;
-	positionPlayerCenter.y = -170.f;
-
-
-	gravity = (2.0f * jumpHeight) / (timeToApex * timeToApex);
-	initJumpVelocity = gravity * timeToApex;
-
-
+	positionPlayerCenter.y = -190.f;
 	positionRectTopLeft.w = 6;
 	positionRectTopLeft.h = 10;
 
@@ -98,13 +105,13 @@ const SDL_Rect& Player::getPlayerPositionRect() {
 // Player Handling Code
 // Player Handling Code
 void Player::updatePlayerPositionWithVelocity() {
-	positionPlayerCenter.x += xVelocity * GlobalVariables::getDeltaTime();
-	positionPlayerCenter.y += yVelocity * GlobalVariables::getDeltaTime();
+	positionPlayerCenter.x += movementHandler.getXVelocity() * GlobalVariables::getDeltaTime();
+	positionPlayerCenter.y += movementHandler.getYVelocity() * GlobalVariables::getDeltaTime();
 }
 
 using RayCastContext = PlayerAnchor::Raycast::MyRayCastContext;
 void Player::JumpHandling() {
-	yVelocity = -initJumpVelocity;
+	movementHandler.jump();
 	isGrounded = false;
 }
 
@@ -145,8 +152,8 @@ void Player::checkAreaCollision() {
 		WorldManager::GetInstance().GetWorldId(),
 		b2DefaultQueryFilter());
 	if (leftCeiling.hit || rightCeiling.hit) {
-		if (yVelocity < 0) {
-			yVelocity = 0.5f;
+		if (movementHandler.getYVelocity() < 0) {
+			movementHandler.setYVelocity(0.5f);
 		}
 
 		if (leftCeiling.hit && rightCeiling.hit) {
@@ -160,11 +167,10 @@ void Player::checkAreaCollision() {
 		}
 	}
 
-	if (dUp && isGrounded && jumpTimeElapsed > jumpDelay && !leftCeiling.hit && !rightCeiling.hit) {
+	if (dUp && isGrounded && !leftCeiling.hit && !rightCeiling.hit) {
 		JumpHandling();
 		leftTorsoAnchor.f.setPositiveEnabled(false);
 		rightTorsoAnchor.f.setPositiveEnabled(false);
-		jumpTimeElapsed = 0;
 		std::cout << "Jumped" << '\n';
 	}
 	else {
@@ -172,12 +178,10 @@ void Player::checkAreaCollision() {
 		rightTorsoAnchor.f.setPositiveEnabled(true);
 	}
 
-	jumpTimeElapsed += GlobalVariables::getDeltaTime();
-
 	if (leftFoot.hit || rightFoot.hit) {
-		if (yVelocity >= 0) {
+		if (movementHandler.getYVelocity() >= 0) {
 			isGrounded = true;
-			yVelocity = 0.f;
+			movementHandler.setYVelocity(0.f);
 
 			if (leftFoot.hit && rightFoot.hit) {
 				positionPlayerCenter.y = std::min(leftFoot.point.y, rightFoot.point.y) - positionRectTopLeft.h / 2;
@@ -194,20 +198,18 @@ void Player::checkAreaCollision() {
 
 
 
-	float delta = GlobalVariables::getDeltaTime();
-	float alpha = delta * transitionSpeed;
 	if (dRight) {
-		xVelocity = xVelocity * (1 - alpha) + desired_velocity * alpha;
+		movementHandler.moveXDirection(1, GlobalVariables::getDeltaTime());
 	}
 	if (dLeft) {
-		xVelocity = xVelocity * (1 - alpha) + (-desired_velocity) * alpha;
+		movementHandler.moveXDirection(-1, GlobalVariables::getDeltaTime());
 	}
 
 	if (rightWall.hit) {
-		xVelocity = std::min(xVelocity, 0.f);
+		movementHandler.resetPositiveXSpeed();
 	}
 	if (leftWall.hit) {
-		xVelocity = std::max(xVelocity, 0.f);
+		movementHandler.resetNegativeXSpeed();
 	}
 
 }
@@ -215,14 +217,15 @@ void Player::checkAreaCollision() {
 
 void Player::update(SDL_Renderer* renderer, WorldGeneration& worldGeneration)
 {
-	yVelocity += 30.0f * 9.8f * GlobalVariables::getDeltaTime();
-	yVelocity = std::min(yVelocity, 150.f);
+	movementHandler.gravityTick(GlobalVariables::getDeltaTime());
 	leftTorsoAnchor.updateAnchorPosition({ positionPlayerCenter.x, positionPlayerCenter.y });
 	rightTorsoAnchor.updateAnchorPosition({ positionPlayerCenter.x, positionPlayerCenter.y });
 	centerAnchor.updateAnchorPosition({ positionPlayerCenter.x, positionPlayerCenter.y });
 
 	checkAreaCollision();
 	updatePlayerPositionWithVelocity();
+	std::cout << positionPlayerCenter.x << " : " << positionPlayerCenter.y << " : " << movementHandler.getXVelocity() << " : " << movementHandler.getYVelocity() << '\n';
+
 	// Update players positioning rect for use elsewhere and offputting camera coords
 	positionRectTopLeft.x = positionPlayerCenter.x - positionRectTopLeft.w / 2;
 	positionRectTopLeft.y = positionPlayerCenter.y - positionRectTopLeft.h / 2;

@@ -11,6 +11,8 @@
 #include <stack>
 #include <map>
 #include "../../../RigidBody.hpp"
+#include "../../../PlayerMovement.hpp"
+
 class Sprite;
 
 class PlayerAnchor {
@@ -191,20 +193,8 @@ private:
 	PlayerAnchor centerAnchor;
 	void checkAreaCollision();
 	void updatePlayerPositionWithVelocity();
-	float xVelocity{ 0 };
-	float xAcceleration{ 720.0f };
-	float transitionSpeed{ 3.8f };
-	float desired_velocity{ 205.0f };
+	PlayerMovement movementHandler;
 	void JumpHandling();
-
-	float yVelocity{ 0 };
-	float jumpTimeElapsed{ 0.f };
-	float jumpDelay{ 0.5f };
-
-	float jumpHeight{ 15 };
-	float timeToApex{ 0.3f };
-	float gravity{ 0.f };
-	float initJumpVelocity;
 };
 
 #endif /* PLAYER_HPP */
