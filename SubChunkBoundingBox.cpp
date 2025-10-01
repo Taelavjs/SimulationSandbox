@@ -8,11 +8,11 @@ chunkBoundingBox::chunkBoundingBox() : isDirty(true), minX(0), minY(0), maxX(Glo
 
 void chunkBoundingBox::expand(int x, int y) {
 	isDirty = true;
-
 	wminX = std::min(wminX, x);
 	wminY = std::min(wminY, y);
 	wmaxX = std::max(wmaxX, x);
 	wmaxY = std::max(wmaxY, y);
+	rminX, rminY, rmaxX, rmaxY = wminX, wminY, wmaxX, wmaxY;
 }
 
 void chunkBoundingBox::reset() {
@@ -31,6 +31,24 @@ const int& chunkBoundingBox::getMinX() const { return minX; }
 const int& chunkBoundingBox::getMinY() const { return minY; }
 const int& chunkBoundingBox::getMaxX() const { return maxX; }
 const int& chunkBoundingBox::getMaxY() const { return maxY; }
+const int& chunkBoundingBox::getrMinY() const
+{
+	return rminY;
+}
+const int& chunkBoundingBox::getrMinX() const
+{
+	return rminX;
+}
+const int& chunkBoundingBox::getrMaxX() const
+{
+	return rmaxX;
+	// TODO: insert return statement here
+}
+const int& chunkBoundingBox::getrMaxY() const
+{
+	return rmaxY;
+	// TODO: insert return statement here
+}
 const bool& chunkBoundingBox::getIsDirty() const { return isDirty; }
 
 void chunkBoundingBox::resetWorkingRect() {

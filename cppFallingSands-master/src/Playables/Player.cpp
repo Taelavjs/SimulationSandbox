@@ -8,7 +8,7 @@
 #include "../../../WorldManager.hpp"
 #include <algorithm>
 #include "../../../PlayerRaycasts.hpp"
-
+#include "../GameSetup/Rendering.hpp"
 Player::Player(Sprite* sprite) :
 	playerSprite(sprite),
 	stateManager(),
@@ -241,9 +241,9 @@ void Player::renderPlayer(SDL_Renderer* renderer, int screenWidth) {
 	else {
 		flip = SDL_FLIP_NONE;
 	}
+
+	Rendering::drawTexture(texture, rect, positionRectTopLeft);
 	playerCollision.DrawAnchors();
-	SDL_SetRenderDrawColor(renderer, 0, 0, 200, 255);
-	SDL_RenderCopyEx(renderer, texture, rect, &dst, NULL, NULL, flip);
 	SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
 }
 

@@ -24,7 +24,7 @@ public:
 	~Chunk();
 	Chunk& operator=(Chunk&& other) = delete;
 
-	void render(SDL_Renderer* renderer, const SDL_Rect& playerRect);
+	void generateChunkTexture(const SDL_Rect& playerRect);
 	const Vector2D<int>& getGlobalCoords();
 	Pixel** operator[](int x);
 	void CreateBaseTextures(SDL_Renderer* renderer);
@@ -36,11 +36,10 @@ public:
 	uint32_t* getPixels();
 
 	void resetPixels(const uint32_t& blackColor);
-	void SDLRenderFunctions(SDL_Renderer* renderer, const SDL_Rect& playerRect);
+	void SDLRenderFunctions(const SDL_Rect& playerRect);
 	void createLinesTexture(std::stack<std::pair<Vector2D<float>, Vector2D<float>>> _lines, SDL_Renderer* renderer);
 	void createLineTexture(SDL_Renderer* renderer);
 	void RenderDirtyRectToTexture(const SDL_Rect& playerRect);
-	void UpdateChunkRenderLocation(const SDL_Rect& playerRect);
 	void drawSimplifiedPolygonsTexture();
 	void updateb2ChunkRb();
 private:

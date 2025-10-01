@@ -62,11 +62,9 @@ const Vector2D<int>& Chunk::getGlobalCoords() {
 }
 
 // Render functions
-void Chunk::render(SDL_Renderer* renderer, const SDL_Rect& playerRect) {
-
-
+void Chunk::generateChunkTexture(const SDL_Rect& playerRect) {
 	if (texture == nullptr) {
-		CreateBaseTextures(renderer);
+		CreateBaseTextures(Rendering::getRenderer());
 	}
 	resetPixels(0xFF000000);
 	firstRender = false;
@@ -87,10 +85,10 @@ void Chunk::render(SDL_Renderer* renderer, const SDL_Rect& playerRect) {
 void Chunk::RenderDirtyRectToTexture(const SDL_Rect& playerRect) {
 	const uint32_t greenColor = 0xFF00FF00;
 	chunkBoundingBox& dirtyRect = getDirtyRect();
-	const int& minX = dirtyRect.getMinX();
-	const int& minY = dirtyRect.getMinY();
-	const int& maxX = dirtyRect.getMaxX();
-	const int& maxY = dirtyRect.getMaxY();
+	const int& minX = dirtyRect.getrMinX();
+	const int& minY = dirtyRect.getrMinY();
+	const int& maxX = dirtyRect.getrMaxX();
+	const int& maxY = dirtyRect.getrMaxY();
 
 	if (dirtyRec.getIsDirty()) {
 		for (int x = minX; x < maxX; ++x) {
@@ -113,30 +111,13 @@ void Chunk::RenderDirtyRectToTexture(const SDL_Rect& playerRect) {
 	SDL_UpdateTexture(texture, NULL, pixels, GlobalVariables::chunkSize * sizeof(uint32_t));
 }
 
-void Chunk::UpdateChunkRenderLocation(const SDL_Rect& playerRect) {
-	const int globalOffputX = globalCoords.x * GlobalVariables::chunkSize;
-	const int globalOffputY = globalCoords.y * GlobalVariables::chunkSize;
-	dstRect = {
-		((GlobalVariables::chunkSize / GlobalVariables::worldChunkWidth)) + globalOffputX,
-		((GlobalVariables::chunkSize / GlobalVariables::worldChunkWidth)) + globalOffputY,
-		GlobalVariables::chunkSize,
-		GlobalVariables::chunkSize
-	};
-
-	dstRect.x -= (playerRect.x + playerRect.w / 2) - ((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2);
-	dstRect.y -= (playerRect.y + playerRect.h / 2) - ((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2);
-}
-
 void Chunk::resetPixels(const uint32_t& blackColor) {
 	std::fill(pixels, pixels + (GlobalVariables::chunkSize * GlobalVariables::chunkSize), blackColor);
 }
 
 
-void Chunk::SDLRenderFunctions(SDL_Renderer* renderer, const SDL_Rect& playerRect) {
-	SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
-	SDL_SetTextureBlendMode(linesTexture, SDL_BLENDMODE_BLEND);
-	SDL_RenderCopy(renderer, texture, NULL, &dstRect);
-	SDL_RenderCopy(renderer, linesTexture, NULL, &dstRect);
+void Chunk::SDLRenderFunctions(const SDL_Rect& playerRect) {
+	Rendering::drawChunks(texture, linesTexture, globalCoords, playerRect);
 
 }
 

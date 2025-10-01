@@ -78,8 +78,18 @@ void Game::handleEvents()
 	if (e)
 	{
 		SDL_GetMouseState(&xScreen, &yScreen);
-		int x = static_cast<int>((xScreen / GlobalVariables::rendererScale) - ((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2) + player->getPlayerPositionRect().x);
-		int y = static_cast<int>((yScreen / GlobalVariables::rendererScale) - ((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2) + player->getPlayerPositionRect().y);
+
+		float logicalX, logicalY;
+		SDL_RenderWindowToLogical(Rendering::getRenderer(), xScreen, yScreen, &logicalX, &logicalY);
+
+		const int worldCenterX = (GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2;
+		const int worldCenterY = (GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2;
+
+		const int playerCenterX = player->getPlayerPositionRect().x + player->getPlayerPositionRect().w / 2;
+		const int playerCenterY = player->getPlayerPositionRect().y + player->getPlayerPositionRect().h / 2;
+
+		int x = static_cast<int>(logicalX) - worldCenterX + playerCenterX;
+		int y = static_cast<int>(logicalY) - worldCenterY + playerCenterY;
 		if (e[SDL_SCANCODE_P])
 		{
 			setRunning(false);
@@ -255,10 +265,9 @@ void Game::render()
 		if (std::abs(ch.first.x - playerCurrentChunk.x) > 12) continue;
 		if (std::abs(ch.first.y - playerCurrentChunk.y) > 12) continue;
 
-		ch.second.render(Rendering::getRenderer(), playerPositionRect);
-		ch.second.UpdateChunkRenderLocation(playerPositionRect);
+		ch.second.generateChunkTexture(playerPositionRect);
 		ch.second.RenderDirtyRectToTexture(playerPositionRect);
-		ch.second.SDLRenderFunctions(Rendering::getRenderer(), playerPositionRect);
+		ch.second.SDLRenderFunctions(playerPositionRect);
 	}
 
 	isFirstRun == false;

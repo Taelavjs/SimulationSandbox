@@ -16,6 +16,10 @@ public:
 	static void showRendering();
 	static void drawLineF(const Vector2D<float>& startpPosition, const Vector2D<float> endPosition, const  SDL_Color& color, const b2Vec2& playerCenter);
 	static void drawLine(const Vector2D<int>& startpPosition, const Vector2D<int> endPosition, const  SDL_Color& color, const SDL_Rect& playerCenter);
+	static void drawTexture(SDL_Texture* textureToRender, const SDL_Rect* rect, const SDL_Rect& playerCenter);
+
+	static void drawChunks(SDL_Texture* textureToRendert, SDL_Texture* debugTexture, const Vector2D<int> globalCoords, const SDL_Rect& playerRect);
+
 
 private:
 	static void castRay(uint32_t* pixels, SDL_Renderer* renderer, const Pixel* vec[GlobalVariables::chunkSize][GlobalVariables::chunkSize], int startX, int startY, int endX, int endY);
