@@ -13,7 +13,7 @@ public:
 	static const int subChunkSizeX;
 	static const int subChunkSizeY;
 	static const int noiseScalingFactor{ 2 };
-
+	static const int pixelScaling{ 2 };
 	static inline double getDeltaTime() {
 		return std::min(deltaTime, 1.0);
 	}

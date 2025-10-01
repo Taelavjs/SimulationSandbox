@@ -30,12 +30,6 @@ void WorldGeneration::cleanUp() {
 }
 
 void printVector(const std::vector<float>& vec) {
-	std::cout << "Vector elements:\n";
-	std::cout << std::fixed << std::setprecision(2);
-	for (const auto& element : vec) {
-		std::cout << element << " ";
-	}
-	std::cout << std::endl;
 }
 
 
@@ -56,7 +50,7 @@ Vector2D<int> WorldGeneration::getGlobalCoordinates(int chunkX, int chunkY, int 
 	return Vector2D(chunkX * GlobalVariables::chunkSize + localX, chunkY * GlobalVariables::chunkSize + localY);
 }
 
-Chunk& WorldGeneration::getChunk(Vector2D<float> chunkGlobalCoord) {
+Chunk& WorldGeneration::getChunk(const Vector2D<float>& chunkGlobalCoord) {
 	Vector2D<int> floatToIntVec = Vector2D<int>((int)chunkGlobalCoord.x, (int)chunkGlobalCoord.y);
 	if (!(floatToIntVec.x < GlobalVariables::worldChunkWidth && floatToIntVec.x >= 0 && floatToIntVec.y < GlobalVariables::worldChunkWidth && floatToIntVec.y >= 0)) {
 		return emptyChunk;

@@ -224,6 +224,7 @@
     <ClCompile Include="cppFallingSands-master\src\Utility\Velocity.cpp" />
     <ClCompile Include="cppFallingSands-master\src\Algorithm\Douglas.cpp" />
     <ClCompile Include="DynamicRigidBody.cpp" />
+    <ClCompile Include="PlayerAnchor.cpp" />
     <ClCompile Include="PlayerMovement.cpp" />
     <ClCompile Include="PlayerRaycasts.cpp" />
     <ClCompile Include="RigidBody.cpp" />

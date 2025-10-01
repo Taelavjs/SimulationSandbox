@@ -104,11 +104,6 @@ void Rendering::renderPlayer(Player* player) {
 	SDL_Rect AABB = player->getPlayerPositionRect();
 	player->renderPlayer(renderer, GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth);
 	std::stack<SDL_Rect> toRender = player->getStackRender();
-	//while (!toRender.empty()) {
-	//	SDL_Rect cube = toRender.top();
-	//	SDL_RenderDrawRect(renderer, &cube);
-	//	toRender.pop();
-	//}
 }
 
 void Rendering::showRendering() {
@@ -116,3 +111,27 @@ void Rendering::showRendering() {
 	SDL_RenderClear(renderer);
 }
 
+// all positions do not apply offset as params
+
+void Rendering::drawLineF(const Vector2D<float>& startpPosition, const Vector2D<float> endPosition, const  SDL_Color& color, const b2Vec2& playerCenter)
+{
+	SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, color.a);
+	SDL_RenderDrawLineF(renderer,
+		(startpPosition.x) + ((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2) - playerCenter.x,
+		(startpPosition.y) + ((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2) - playerCenter.y,
+		(endPosition.x) + ((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2) - playerCenter.x,
+		(endPosition.y) + ((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2) - playerCenter.y);
+	SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
+}
+
+
+void Rendering::drawLine(const Vector2D<int>& startpPosition, const Vector2D<int> endPosition, const  SDL_Color& color, const SDL_Rect& playerCenter)
+{
+	SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, color.a);
+	SDL_RenderDrawLine(renderer,
+		(startpPosition.x) + ((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2) - playerCenter.x,
+		(startpPosition.y) + ((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2) - playerCenter.y,
+		(endPosition.x) + ((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2) - playerCenter.x,
+		(endPosition.y) + ((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2) - playerCenter.y);
+	SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
+}

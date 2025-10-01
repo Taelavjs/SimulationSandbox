@@ -292,5 +292,8 @@
     <ClCompile Include="b2ChunkGeneration.cpp">
       <Filter>Source Files\GameSetup</Filter>
     </ClCompile>
+    <ClCompile Include="PlayerAnchor.cpp">
+      <Filter>Source Files\Playables</Filter>
+    </ClCompile>
   </ItemGroup>
 </Project>

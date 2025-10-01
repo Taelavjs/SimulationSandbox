@@ -1,6 +1,6 @@
-#include "PlayerAnchor.hpp"
 #ifndef PLAYERRAYCASTS
 #define PLAYERRAYCASTS
+#include "PlayerAnchor.hpp"
 using RayCastContext = PlayerAnchor::Raycast::MyRayCastContext;
 class PlayerRayCasts {
 public:
@@ -31,7 +31,7 @@ public:
 	void setLeftWallEnabled(const bool& value);
 	void setRightWallEnabled(const bool& value);
 	void UpdateAnchorsPositions(b2Vec2 newPlayerCenter);
-	void DrawAnchors(SDL_Renderer* renderer);
+	void DrawAnchors();
 
 private:
 	PlayerAnchor leftTorsoAnchor;

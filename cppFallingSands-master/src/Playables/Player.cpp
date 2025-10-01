@@ -241,9 +241,10 @@ void Player::renderPlayer(SDL_Renderer* renderer, int screenWidth) {
 	else {
 		flip = SDL_FLIP_NONE;
 	}
+	playerCollision.DrawAnchors();
 	SDL_SetRenderDrawColor(renderer, 0, 0, 200, 255);
 	SDL_RenderCopyEx(renderer, texture, rect, &dst, NULL, NULL, flip);
-	playerCollision.DrawAnchors(renderer);
+	SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
 }
 
 bool Player::isFlipTexture() {

@@ -34,7 +34,7 @@ void Gas::update(int row, int col, WorldGeneration& worldGeneration) {
 			break;
 		}
 	}
-
+	if (moved) return;
 	while (moveCount < maxMove) {
 		Pixel*& leftPix = worldGeneration.getPixelFromGlobal(Vector2D(col - 1, row));
 		Pixel*& rightPix = worldGeneration.getPixelFromGlobal(Vector2D(col + 1, row));

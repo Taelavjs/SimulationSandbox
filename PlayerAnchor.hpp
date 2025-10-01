@@ -1,44 +1,29 @@
+#ifndef PLAYERANCHOR_HPP
+#define PLAYERANCHOR_HPP
+
 #include <box2d/math_functions.h>
 #include <box2d/id.h>
 #include <box2d/types.h>
-#include "cppFallingSands-master/src/Utility/GlobalVariables.hpp"
 #include <SDL.h>
 #include <box2d/box2d.h>
 
-#ifndef PLAYERANCHOR
-#define PLAYERANCHOR
+#include "cppFallingSands-master/src/Utility/GlobalVariables.hpp"
+
 class PlayerAnchor {
 public:
-	PlayerAnchor(b2Vec2 playerCenter, const float yOff, const float xOff, const b2Vec2 castDirection)
-		: f(castDirection), xOffset(xOff), yOffset(yOff), playerCenter(playerCenter)
-	{
-	}
-public:
+	PlayerAnchor(b2Vec2 playerCenter, float yOff, float xOff, b2Vec2 castDirection);
+
 	const float xOffset;
 	const float yOffset;
 	b2Vec2 playerCenter;
 
-	b2Vec2 getAnchorPosition() {
-		return { playerCenter.x + xOffset, playerCenter.y + yOffset };
-	}
-
-	void updateAnchorPosition(b2Vec2 updatedCenterPlayer) {
-		playerCenter = updatedCenterPlayer;
-	}
+	b2Vec2 getAnchorPosition();
+	void updateAnchorPosition(b2Vec2 updatedCenterPlayer);
 
 	class Raycast {
 	public:
-		Raycast(b2Vec2 rayDirection)
-			: rayDirection(rayDirection)
-		{
-		}
+		Raycast(b2Vec2 rayDirection);
 
-		int r1 = std::rand() % 256;
-		int g1 = std::rand() % 256;
-		int b1 = std::rand() % 256;
-		int r2 = std::rand() % 256;
-		int g2 = std::rand() % 256;
-		int b2 = std::rand() % 256;
 		struct MyRayCastContext {
 			b2ShapeId shapeId{};
 			b2Vec2 point{};
@@ -47,87 +32,33 @@ public:
 			bool hit = false;
 		};
 
-		MyRayCastContext castRayPositive(b2Vec2 startAnchor, b2WorldId myWorldId, b2QueryFilter viewFilter) {
-			b2Vec2 destination = {
-				startAnchor.x + rayDirection.x,
-				startAnchor.y + rayDirection.y
-			};
-			b2Vec2 translation = b2Sub(destination, startAnchor);
-			MyRayCastContext context = {};
-			b2World_CastRay(myWorldId, startAnchor, translation, viewFilter, &Raycast::MyCastCallback, &context);
+		MyRayCastContext castRayPositive(b2Vec2 startAnchor, b2WorldId myWorldId, b2QueryFilter viewFilter);
+		MyRayCastContext castRayNegative(b2Vec2 startAnchor, b2WorldId myWorldId, b2QueryFilter viewFilter);
 
-			return context;
-		}
+		void drawRay(b2Vec2 start, const b2Vec2& playerCenter);
 
-		MyRayCastContext castRayNegative(b2Vec2 startAnchor, b2WorldId myWorldId, b2QueryFilter viewFilter) {
-			b2Vec2 destination = {
-				startAnchor.x - rayDirection.x,
-				startAnchor.y - rayDirection.y
-			};
-			b2Vec2 translation = b2Sub(destination, startAnchor);
-			MyRayCastContext context = {};
-			b2World_CastRay(myWorldId, startAnchor, translation, viewFilter, &Raycast::MyCastCallback, &context);
+		void setPositiveEnabled(const bool& enabled);
+		bool getPositiveEnabled();
 
-			return context;
-		}
+		void setNegativeEnabled(const bool& enabled);
+		bool getNegativeEnabled();
 
-		void drawRay(SDL_Renderer* renderer, b2Vec2 start, b2Vec2 playerCenter) {
-			float startX = start.x;
-			float startY = start.y;
-			float endX = start.x + rayDirection.x;
-			float endY = start.y + rayDirection.y;
-			if (isPositiveEnabled) {
-				SDL_SetRenderDrawColor(renderer, r1, g1, b1, 255);
-				SDL_RenderDrawLineF(renderer,
-					(startX)+((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2) - playerCenter.x,
-					(startY)+((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2) - playerCenter.y,
-					(endX)+((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2) - playerCenter.x,
-					(endY)+((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2) - playerCenter.y);
-			}
-			endX = ((start.x - rayDirection.x));
-			endY = ((start.y - rayDirection.y));
-			if (isNegativeEnabled) {
-				SDL_SetRenderDrawColor(renderer, r2, g2, b2, 255);
-				SDL_RenderDrawLine(renderer,
-					(startX)+((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2) - playerCenter.x,
-					(startY)+((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2) - playerCenter.y,
-					(endX)+((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2) - playerCenter.x,
-					(endY)+((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2) - playerCenter.y);
-			}
-			SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
-		}
-
-		void setPositiveEnabled(const bool& enbaled) {
-			isPositiveEnabled = enbaled;
-		}
-		bool getPositiveEnabled() {
-			return isPositiveEnabled;
-		}
-
-		void setNegativeEnabled(const bool& enbaled) {
-			isNegativeEnabled = enbaled;
-		}
-		bool getNegativeEnabled() {
-			return isNegativeEnabled;
-		}
 	private:
 		const b2Vec2 rayDirection;
 		bool isPositiveEnabled{ true };
 		bool isNegativeEnabled{ true };
 
-		static float MyCastCallback(b2ShapeId shapeId, b2Vec2 point, b2Vec2 normal, float fraction, void* userContext) {
-			MyRayCastContext* context = static_cast<MyRayCastContext*>(userContext);
+		Uint8 r1 = std::rand() % 256;
+		Uint8 g1 = std::rand() % 256;
+		Uint8 b1 = std::rand() % 256;
+		Uint8 r2 = std::rand() % 256;
+		Uint8 g2 = std::rand() % 256;
+		Uint8 b2 = std::rand() % 256;
 
-			if (fraction < context->fraction) {
-				context->shapeId = shapeId;
-				context->point = point;
-				context->normal = normal;
-				context->fraction = fraction;
-				context->hit = true;
-			}
-			return fraction;
-		}
+		static float MyCastCallback(b2ShapeId shapeId, b2Vec2 point, b2Vec2 normal, float fraction, void* userContext);
 	};
+
 	Raycast f;
 };
-#endif
+
+#endif // PLAYERANCHOR_HPP
