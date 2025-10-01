@@ -42,7 +42,7 @@ public:
 	void renderRigidBodies(Vector2D<float> playerOffset);
 
 private:
-
+	int frameCount{ 0 };
 	PixelType rockType;
 	PixelType sandType;
 	PixelType waterType;

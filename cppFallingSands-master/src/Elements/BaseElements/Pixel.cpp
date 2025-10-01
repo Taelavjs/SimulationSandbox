@@ -14,6 +14,7 @@ void Pixel::ignite() {
 	std::random_device rd;
 	std::mt19937 gen(rd());
 	std::uniform_real_distribution<> dis(0.0, 1.0);
+	auto x = dis(gen);
 	if (dis(gen) > type->chanceToIgnite) {
 		setOnFire();
 	}
@@ -40,7 +41,6 @@ bool Pixel::fireTick(WorldGeneration& worldGeneration, const int& row, const int
 		int neighborRow = row + neighborCoords[i][0];
 		int neighborCol = col + neighborCoords[i][1];
 
-		// Boundary check (assuming global dimensions exist)
 		if (neighborRow < 0 || neighborRow >= (GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) ||
 			neighborCol < 0 || neighborCol >= (GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth)) {
 			continue;
@@ -49,7 +49,6 @@ bool Pixel::fireTick(WorldGeneration& worldGeneration, const int& row, const int
 		Pixel*& ptrToNeighbor = worldGeneration.getPixelFromGlobal(Vector2D(neighborCol, neighborRow));
 
 		if (ptrToNeighbor != nullptr) {
-			// Access static properties via `type` pointer and dynamic state directly
 			if (ptrToNeighbor->type->isFlammable && !ptrToNeighbor->getOnFire()) {
 				ptrToNeighbor->ignite();
 			}

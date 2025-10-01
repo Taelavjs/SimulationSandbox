@@ -20,8 +20,8 @@ Game::Game()
 	rockType(false, false, true, false, false, 20, 10, 0, SDL_MapRGBA(SDL_AllocFormat(SDL_PIXELFORMAT_RGBA32), 150, 170, 100, 255)),
 	sandType(true, false, true, false, false, 2, 5, 0, SDL_MapRGBA(SDL_AllocFormat(SDL_PIXELFORMAT_RGBA32), 200, 200, 0, 255)),
 	waterType(true, true, false, false, false, 8, 5, 0, SDL_MapRGBA(SDL_AllocFormat(SDL_PIXELFORMAT_RGBA32), 0, 50, 180, 200)),
-	oilType(true, true, false, false, true, 14, 10, 0, SDL_MapRGBA(SDL_AllocFormat(SDL_PIXELFORMAT_RGBA32), 155, 155, 21, 255)),
-	napalmType(true, true, false, false, true, 8, 3, 0, SDL_MapRGBA(SDL_AllocFormat(SDL_PIXELFORMAT_RGBA32), 255, 50, 25, 200)),
+	oilType(true, true, false, false, true, 14, 10, 0.7, SDL_MapRGBA(SDL_AllocFormat(SDL_PIXELFORMAT_RGBA32), 155, 155, 21, 255)),
+	napalmType(true, true, false, false, true, 8, 8, 0, SDL_MapRGBA(SDL_AllocFormat(SDL_PIXELFORMAT_RGBA32), 255, 50, 25, 200)),
 	smokeType(true, false, false, true, false, 5, 2, 0, SDL_MapRGBA(SDL_AllocFormat(SDL_PIXELFORMAT_RGBA32), 130, 130, 130, 255)),
 
 	rock(new Rock(&rockType)),
@@ -161,6 +161,7 @@ void Game::playerPlacedPixelsSquare(const int x, const int y, Pixel* type) {
 
 void Game::updateSequence(const int& row, const int& col)
 {
+	frameCount++;
 	Pixel* pixel = worldGeneration.getPixelFromGlobal(Vector2D(col, row));
 	if (pixel == nullptr)
 		return;
@@ -228,6 +229,7 @@ void Game::update() {
 	MultiThreadWorker(0, 1, playerCoords);
 	MultiThreadWorker(1, 1, playerCoords);
 	WorldManager::GetInstance().step();
+
 	player->update(Rendering::getRenderer(), worldGeneration);
 
 	for (auto& chunkstore : worldGeneration.getVecStore()) {

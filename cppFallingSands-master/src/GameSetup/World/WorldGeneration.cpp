@@ -116,12 +116,24 @@ void WorldGeneration::clearPixelProcessed() {
 	}
 }
 void WorldGeneration::updateNeighbors(const Vector2D<int>& globalPos, const Vector2D<int>& dir) {
-	if (!(globalPos.x < GlobalVariables::worldChunkWidth && globalPos.x >= 0 && globalPos.y < GlobalVariables::worldChunkWidth && globalPos.y >= 0)) {
+	Vector2D<int> neighborPos = globalPos + dir;
+	if (!(neighborPos.x >= 0 &&
+		neighborPos.x < GlobalVariables::worldChunkWidth * GlobalVariables::chunkSize &&
+		neighborPos.y >= 0 &&
+		neighborPos.y < GlobalVariables::worldChunkWidth * GlobalVariables::chunkSize)) {
 		return;
 	}
-	auto [neighborChunkCoord, neighborLocalCoord] = getCoords(globalPos + dir);
+
+	auto [neighborChunkCoord, neighborLocalCoord] = getCoords(neighborPos);
+	if (!(neighborChunkCoord.x >= 0 &&
+		neighborChunkCoord.x < GlobalVariables::worldChunkWidth &&
+		neighborChunkCoord.y >= 0 &&
+		neighborChunkCoord.y < GlobalVariables::worldChunkWidth)) {
+		return;
+	}
+
 	worldVecStore[neighborChunkCoord].getDirtyRect().expand(neighborLocalCoord.x, neighborLocalCoord.y);
-};
+}
 
 std::pair<Vector2D<int>, Vector2D<int>> WorldGeneration::getCoords(const Vector2D<int>& globalPos) {
 	Vector2D<int> chunkCoord(
@@ -159,6 +171,8 @@ void WorldGeneration::swapTwoValues(Vector2D<int> pos1, Vector2D<int> pos2) {
 	}
 
 	std::swap(ch1[localCoord1.y][localCoord1.x], ch2[localCoord2.y][localCoord2.x]);
+
+
 	if ((localCoord1.x == 0 || localCoord1.x == GlobalVariables::chunkSize - 1 ||
 		localCoord1.y == 0 || localCoord1.y == GlobalVariables::chunkSize - 1)) {
 		if (localCoord1.x == 0)

@@ -41,7 +41,7 @@ public:
 private:
 	bool onFire{ false };
 	bool isProcessed{ false };
-	int hp{ 2 };
+	int hp{ 50 };
 
 public:
 	// Getters for dynamic state
