@@ -14,7 +14,7 @@ Pixel* Liquid::clone() const {
 
 void Liquid::update(int row, int col, WorldGeneration& worldGeneration) {
 	setProcessed(true);
-	const int maxCount = 6;
+	const int maxCount = 3;
 	int count = 0;
 	if (!getOnFire() && getHp() < 3) {
 		setHp(getHp() + 1);
@@ -39,7 +39,8 @@ void Liquid::update(int row, int col, WorldGeneration& worldGeneration) {
 		}
 
 	}
-	count = 0;
+	if (count != 0) return;
+
 	while (count < maxCount) {
 		Pixel*& leftPix = worldGeneration.getPixelFromGlobal(Vector2D(col - 1, row));
 		Pixel*& rightPix = worldGeneration.getPixelFromGlobal(Vector2D(col + 1, row));
