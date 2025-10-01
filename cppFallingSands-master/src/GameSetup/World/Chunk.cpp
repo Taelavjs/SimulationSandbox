@@ -171,7 +171,8 @@ Uint8 getRandomColorComponent(std::mt19937& gen) {
 	return (Uint8)distrib(gen);
 }
 using Polyline = std::vector<Vector2D<float>>;
-void Chunk::drawSimplifiedPolygonsTexture(const std::vector<Polyline>& simplified_polygons, Vector2dVector tris, SDL_Renderer* renderer) {
+void Chunk::drawSimplifiedPolygonsTexture() {
+	SDL_Renderer* renderer = Rendering::getRenderer();
 	if (linesTexture == nullptr) {
 		CreateBaseTextures(renderer);
 		SDL_SetTextureBlendMode(linesTexture, SDL_BLENDMODE_BLEND);
@@ -184,47 +185,25 @@ void Chunk::drawSimplifiedPolygonsTexture(const std::vector<Polyline>& simplifie
 	SDL_GetRenderDrawColor(renderer, &r, &g, &b, &a);
 
 	SDL_SetRenderTarget(renderer, linesTexture);
-	for (const auto& polyline : simplified_polygons) {
-		if (polyline.size() < 2) continue;
-		Uint8 rand_r = getRandomColorComponent(gen);
-		Uint8 rand_g = getRandomColorComponent(gen);
-		Uint8 rand_b = getRandomColorComponent(gen);
 
-		SDL_SetRenderDrawColor(renderer, rand_r, rand_g, rand_b, 255);
-		for (size_t i = 0; i < polyline.size(); ++i) {
-			const Vector2D<float>& p1 = polyline[i];
-
-			size_t next_index = (i + 1) % polyline.size();
-			const Vector2D<float>& p2 = polyline[next_index];
-
-			SDL_RenderDrawLineF(renderer,
-				p1.x, p1.y,
-				p2.x, p2.y
-			);
-
-			if (next_index == 0) {
-				break;
-			}
-		}
-	}
 	Uint8 rand_r = getRandomColorComponent(gen);
 	Uint8 rand_g = getRandomColorComponent(gen);
 	Uint8 rand_b = getRandomColorComponent(gen);
 	SDL_SetRenderDrawColor(renderer, rand_r, rand_g, rand_b, 128);
 	b2BodyDef groundBodyDef = b2DefaultBodyDef();
 	groundBodyDef.position = { (float)globalCoords.x * GlobalVariables::chunkSize , (float)globalCoords.y * GlobalVariables::chunkSize };
-	b2BodyId groundId = b2CreateBody(WorldManager::GetInstance().GetWorldId(), &groundBodyDef);
+	chunkBodyId = b2CreateBody(WorldManager::GetInstance().GetWorldId(), &groundBodyDef);
 
-	for (size_t i = 0; i < tris.size(); i += 3) {
-		if (i + 2 >= tris.size()) break;
-		const Vector2d& pA = tris[i];
-		const Vector2d& pB = tris[i + 1];
-		const Vector2d& pC = tris[i + 2];
+	//for (size_t i = 0; i < tris.size(); i += 3) {
+	//	if (i + 2 >= tris.size()) break;
+	//	const Vector2d& pA = tris[i];
+	//	const Vector2d& pB = tris[i + 1];
+	//	const Vector2d& pC = tris[i + 2];
 
-		SDL_RenderDrawLineF(renderer, pA.GetX(), pA.GetY(), pB.GetX(), pB.GetY());
-		SDL_RenderDrawLineF(renderer, pB.GetX(), pB.GetY(), pC.GetX(), pC.GetY());
-		SDL_RenderDrawLineF(renderer, pC.GetX(), pC.GetY(), pA.GetX(), pA.GetY());
-	}
+	//	SDL_RenderDrawLineF(renderer, pA.GetX(), pA.GetY(), pB.GetX(), pB.GetY());
+	//	SDL_RenderDrawLineF(renderer, pB.GetX(), pB.GetY(), pC.GetX(), pC.GetY());
+	//	SDL_RenderDrawLineF(renderer, pC.GetX(), pC.GetY(), pA.GetX(), pA.GetY());
+	//}
 
 	for (size_t i = 0; i + 2 < tris.size(); i += 3) {
 		const Vector2d& pA = tris[i];
@@ -236,9 +215,10 @@ void Chunk::drawSimplifiedPolygonsTexture(const std::vector<Polyline>& simplifie
 			b2Vec2({pC.GetX(), pC.GetY()})
 		};
 		b2Hull hull = b2ComputeHull(points, 3);
-		b2Polygon roundedTriangle = b2MakePolygon(&hull, 0.0f);
+		b2Polygon roundedTriangle = b2MakePolygon(&hull, 0.001f);
 		b2ShapeDef groundShapeDef = b2DefaultShapeDef();
-		b2CreatePolygonShape(groundId, &groundShapeDef, &roundedTriangle);
+
+		b2CreatePolygonShape(chunkBodyId, &groundShapeDef, &roundedTriangle);
 	}
 	SDL_SetRenderDrawColor(renderer, 255, 255, 0, 255);
 
@@ -250,15 +230,13 @@ int Chunk::size() {
 }
 
 void Chunk::updateb2ChunkRb() {
-	std::vector<std::vector<Vector2D<float>>> simplifiedPolyLines;
-	const Vector2D<int> currentCoords = globalCoords;
-	std::stack<std::pair<Vector2D<float>, Vector2D<float>>> marchingSquaresResults = MarchingSquares::run(*this);
-	std::vector<std::pair<Vector2D<float>, Vector2D<float>>> segments;
-	while (!marchingSquaresResults.empty()) {
-		segments.push_back(marchingSquaresResults.top());
-		marchingSquaresResults.pop();
+	if (!dirtyRec.getIsDirty()) return;
+	if (b2Body_IsValid(chunkBodyId)) {
+		b2DestroyBody(chunkBodyId);
 	}
-
+	tris.clear();
+	const Vector2D<int> currentCoords = globalCoords;
+	std::vector<std::pair<Vector2D<float>, Vector2D<float>>> segments = MarchingSquares::run(*this);
 	std::unordered_map<Vector2D<float>, std::vector<Vector2D<float>>> adjacency;
 	for (auto& [p1, p2] : segments) {
 		adjacency[p1].push_back(p2);
@@ -266,9 +244,7 @@ void Chunk::updateb2ChunkRb() {
 	}
 
 	auto connectedLineGroups = Douglas::SegmentingLines(adjacency);
-	std::vector<std::vector<Vector2D<float>>> allSimplifiedPolylines;
 	Vector2dVector a;
-	Vector2dVector result;
 	for (const auto& group : connectedLineGroups) {
 		if (group.size() < 3) continue;
 		std::vector<Vector2D<float>> simplified = Douglas::DouglasPeucker(group, 0.05f);
@@ -280,9 +256,11 @@ void Chunk::updateb2ChunkRb() {
 		for (const auto& val : simplified) {
 			a.push_back(Vector2d(val.x, val.y));
 		}
-		Triangulate::Process(a, result);
+		Triangulate::Process(a, tris);
 	}
-	drawSimplifiedPolygonsTexture(simplifiedPolyLines, result, Rendering::getRenderer());
+	drawSimplifiedPolygonsTexture();
+
+	dirtyRec.clearDirty();
 }
 
 

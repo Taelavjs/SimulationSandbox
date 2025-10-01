@@ -195,7 +195,6 @@ void Game::worker(const Vector2D<int>& globalChunk, const Vector2D<float>& playe
 		}
 	}
 
-
 }
 
 void Game::MultiThreadWorker(const int startIndex, const int startYIndex,
@@ -206,39 +205,36 @@ void Game::MultiThreadWorker(const int startIndex, const int startYIndex,
 		(int)playerCoords.y / GlobalVariables::chunkSize,
 	};
 	for (int i = startIndex; i < GlobalVariables::worldChunkWidth; i += 2) {
-		if (std::abs(playerCurrentChunk.x - i) > 5) continue;
+		if (std::abs(playerCurrentChunk.x - i) > 12) continue;
 		for (int j = startYIndex; j < GlobalVariables::worldChunkWidth; j += 2) {
-			if (std::abs(playerCurrentChunk.y - j) > 5) continue;
+			if (std::abs(playerCurrentChunk.y - j) > 12) continue;
 			chunkBoundingBox& box = worldGeneration.getVecStore()[{i, j}].getDirtyRect();
-			if (isFirstRun || box.getIsDirty()) {
-				threadPool.enqueue([this, &box, playerCoords, i, j]() {
-					this->worker({ i, j }, playerCoords, box);
-					});
-			}
+			threadPool.enqueue([this, &box, playerCoords, i, j]() {
+				this->worker({ i, j }, playerCoords, box);
+				});
 
 		}
 	}
 	threadPool.wait_for_all_tasks();
 }
 
-void Game::update() {
-	Chunk& vec = worldGeneration.getChunk(worldGeneration.getGlobalCoordinates(player->getCoordinates()));
 
+void Game::update() {
 	Vector2D dimensions = player->getDimensions();
 	const Vector2D<float>& playerCoords = player->getCoordinates();
+
 	MultiThreadWorker(0, 0, playerCoords);
 	MultiThreadWorker(1, 0, playerCoords);
 	MultiThreadWorker(0, 1, playerCoords);
 	MultiThreadWorker(1, 1, playerCoords);
-
-	//for (auto& mapEntry : chunks) {
-	//	auto& rec = mapEntry.second.getDirtyRect();
-	//	if (!isFirstRun && !rec.getIsDirty()) return;
-	//	worker(mapEntry.first, playerCoords, rec);
-	//}
-
 	WorldManager::GetInstance().step();
 	player->update(Rendering::getRenderer(), worldGeneration);
+
+	for (auto& chunkstore : worldGeneration.getVecStore()) {
+		chunkstore.second.getDirtyRect().reset();
+		chunkstore.second.updateb2ChunkRb();
+	}
+
 	worldGeneration.clearPixelProcessed();
 }
 
@@ -254,14 +250,13 @@ void Game::render()
 			(int)playerPositionRect.x / GlobalVariables::chunkSize,
 			(int)playerPositionRect.y / GlobalVariables::chunkSize
 		};
-		if (std::abs(ch.first.x - playerCurrentChunk.x) > 5) continue;
-		if (std::abs(ch.first.y - playerCurrentChunk.y) > 5) continue;
+		if (std::abs(ch.first.x - playerCurrentChunk.x) > 12) continue;
+		if (std::abs(ch.first.y - playerCurrentChunk.y) > 12) continue;
 
 		ch.second.render(Rendering::getRenderer(), playerPositionRect);
 		ch.second.UpdateChunkRenderLocation(playerPositionRect);
 		ch.second.RenderDirtyRectToTexture(playerPositionRect);
 		ch.second.SDLRenderFunctions(Rendering::getRenderer(), playerPositionRect);
-		rect.reset();
 	}
 
 	isFirstRun == false;

@@ -2,7 +2,7 @@
 #include <algorithm> // For std::min and std::max
 #include "../FallingSandsSumoSimulation/cppFallingSands-master/src/Utility/GlobalVariables.hpp"
 
-chunkBoundingBox::chunkBoundingBox() : isDirty(false), minX(0), minY(0), maxX(GlobalVariables::chunkSize - 1), maxY(GlobalVariables::chunkSize - 1) {
+chunkBoundingBox::chunkBoundingBox() : isDirty(true), minX(0), minY(0), maxX(GlobalVariables::chunkSize - 1), maxY(GlobalVariables::chunkSize - 1) {
 	resetWorkingRect();
 }
 
@@ -22,7 +22,6 @@ void chunkBoundingBox::reset() {
 		maxX = std::clamp(wmaxX + 1, 0, GlobalVariables::chunkSize - 1);
 		maxY = std::clamp(wmaxY + 1, 0, GlobalVariables::chunkSize - 1);
 
-		isDirty = false;
 	}
 
 	resetWorkingRect();

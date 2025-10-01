@@ -13,6 +13,7 @@ public:
 	const int& getMaxX() const;
 	const int& getMaxY() const;
 	const bool& getIsDirty() const;
+	const void clearDirty() { isDirty = false; };
 
 private:
 	void resetWorkingRect();

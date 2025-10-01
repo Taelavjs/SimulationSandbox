@@ -10,6 +10,7 @@
 #include <stack>
 
 #include "../../../../triangulate.h"
+#include <box2d/id.h>
 
 class Pixel;
 class WorldGeneration;
@@ -40,7 +41,7 @@ public:
 	void createLineTexture(SDL_Renderer* renderer);
 	void RenderDirtyRectToTexture(const SDL_Rect& playerRect);
 	void UpdateChunkRenderLocation(const SDL_Rect& playerRect);
-	void drawSimplifiedPolygonsTexture(const std::vector<Polyline>& simplified_polygons, Vector2dVector tris, SDL_Renderer* renderer);
+	void drawSimplifiedPolygonsTexture();
 	void updateb2ChunkRb();
 private:
 	Pixel* vec[GlobalVariables::chunkSize][GlobalVariables::chunkSize];
@@ -52,8 +53,8 @@ private:
 	bool firstRender{ true };
 	SDL_Rect dstRect;
 	SDL_Rect lineDstRect;
-
-
+	b2BodyId chunkBodyId = b2_nullBodyId;
+	Vector2dVector tris;
 	std::stack<std::pair<Vector2D<float>, Vector2D<float>>> lines;
 };
 
