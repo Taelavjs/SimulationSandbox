@@ -121,7 +121,7 @@ void TerrainGenerator::generateBlock(SDL_Renderer* renderer, std::unordered_map<
 		std::vector<std::vector<Vector2D<float>>> simplifiedPolyLines;
 		Chunk& currentChunk = mapEntry.second;
 		pixelsToBlocks(noiseMap, mapEntry.first, currentChunk);
-		generateCorridors(terrainMap, mapEntry.first, currentChunk);
+		//generateCorridors(terrainMap, mapEntry.first, currentChunk);
 		currentChunk.updateb2ChunkRb();
 	}
 }

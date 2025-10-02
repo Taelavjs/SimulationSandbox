@@ -38,7 +38,6 @@ public:
 	void resetPixels(const uint32_t& blackColor);
 	void SDLRenderFunctions(const SDL_Rect& playerRect);
 	void createLinesTexture(std::stack<std::pair<Vector2D<float>, Vector2D<float>>> _lines, SDL_Renderer* renderer);
-	void createLineTexture(SDL_Renderer* renderer);
 	void RenderDirtyRectToTexture(const SDL_Rect& playerRect);
 	void drawSimplifiedPolygonsTexture();
 	void updateb2ChunkRb();

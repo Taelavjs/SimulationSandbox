@@ -125,20 +125,17 @@ void Rendering::showRendering() {
 	SDL_RenderClear(renderer);
 }
 
-// all positions do not apply offset as params
-
 void Rendering::drawLineF(const Vector2D<float>& startPosition, const Vector2D<float> endPosition,
 	const SDL_Color& color, const b2Vec2& playerCenter)
 {
 	const float worldCenterX = (GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2.0f;
 	const float worldCenterY = (GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2.0f;
-
 	SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, color.a);
 	SDL_RenderDrawLineF(renderer,
-		(startPosition.x - playerCenter.x + worldCenterX) * GlobalVariables::rendererScale,
-		(startPosition.y - playerCenter.y + worldCenterY) * GlobalVariables::rendererScale,
-		(endPosition.x - playerCenter.x + worldCenterX) * GlobalVariables::rendererScale,
-		(endPosition.y - playerCenter.y + worldCenterY) * GlobalVariables::rendererScale);
+		((startPosition.x - playerCenter.x) * GlobalVariables::rendererScale + worldCenterX),
+		((startPosition.y - playerCenter.y) * GlobalVariables::rendererScale + worldCenterY),
+		((endPosition.x - playerCenter.x) * GlobalVariables::rendererScale + worldCenterX),
+		((endPosition.y - playerCenter.y) * GlobalVariables::rendererScale + worldCenterY));
 	SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
 }
 
@@ -153,19 +150,19 @@ void Rendering::drawLine(const Vector2D<int>& startPosition, const Vector2D<int>
 
 	SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, color.a);
 	SDL_RenderDrawLine(renderer,
-		(startPosition.x - playerCenterX + worldCenterX) * GlobalVariables::rendererScale,
-		(startPosition.y - playerCenterY + worldCenterY) * GlobalVariables::rendererScale,
-		(endPosition.x - playerCenterX + worldCenterX) * GlobalVariables::rendererScale,
-		(endPosition.y - playerCenterY + worldCenterY) * GlobalVariables::rendererScale);
+		((startPosition.x - playerCenter.x) * GlobalVariables::rendererScale + worldCenterX),
+		((startPosition.y - playerCenter.y) * GlobalVariables::rendererScale + worldCenterY),
+		((endPosition.x - playerCenter.x) * GlobalVariables::rendererScale + worldCenterX),
+		((endPosition.y - playerCenter.y) * GlobalVariables::rendererScale + worldCenterY));
 	SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
 }
 void Rendering::drawTexture(SDL_Texture* textureToRender, const SDL_Rect* rect, const SDL_Rect& positionRectTopLeft)
 {
 	SDL_Rect dst = SDL_Rect{
-		(-(positionRectTopLeft.w * GlobalVariables::rendererScale / 2) + (GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2) ,
-		(-(positionRectTopLeft.h * GlobalVariables::rendererScale / 2) + (GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2)  ,
-		positionRectTopLeft.w * GlobalVariables::rendererScale ,
-		positionRectTopLeft.h * GlobalVariables::rendererScale
+		(int)(-(positionRectTopLeft.w * GlobalVariables::rendererScale / 2) + (GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2) ,
+		(int)(-(positionRectTopLeft.h * GlobalVariables::rendererScale / 2) + (GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2)  ,
+		(int)(positionRectTopLeft.w * GlobalVariables::rendererScale) ,
+		(int)(positionRectTopLeft.h * GlobalVariables::rendererScale)
 	};
 	SDL_Rect testScaling =
 	{

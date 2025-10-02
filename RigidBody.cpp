@@ -63,35 +63,44 @@ void RigidBody::draw(SDL_Renderer* renderer, Vector2D<float>& playerOffset) {
 	if (texture == nullptr) {
 		texture = SDL_CreateTexture(
 			renderer,
-			SDL_PIXELFORMAT_RGBA32, // KEY FLAG: Allows drawing to this texture
+			SDL_PIXELFORMAT_RGBA32,
 			SDL_TEXTUREACCESS_TARGET,
-			size.x,
-			size.y
+			size.x * GlobalVariables::rendererScale,
+			size.y * GlobalVariables::rendererScale
 		);
 		SDL_Texture* originalTarget = SDL_GetRenderTarget(renderer);
 		SDL_SetRenderTarget(renderer, texture);
 		SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
 		SDL_RenderClear(renderer);
-
-		// 5. Restore the original render target (the window)
 		SDL_SetRenderTarget(renderer, originalTarget);
 		SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
-
 	}
+
 	b2Vec2 position = b2Body_GetPosition(bodyId);
 	auto rotation = b2Body_GetRotation(bodyId);
 
 	float halfWidth = size.x * 0.5f;
 	float halfHeight = size.y * 0.5f;
+
+	// World position of rigid body
+	float worldX = position.x - halfWidth;
+	float worldY = position.y - halfHeight;
+
+	// Apply same transformation as drawChunks
 	SDL_Rect destRect;
-	destRect.x = (position.x - halfWidth);
-	destRect.y = (position.y - halfHeight);
-	destRect.x += (GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2 - playerOffset.x;
-	destRect.y += (GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2 - playerOffset.y;
-	destRect.w = (size.x);
-	destRect.h = (size.y);
-	double angle = rotation.s * (180.0 / M_PI);
+	destRect.x = worldX * GlobalVariables::rendererScale;
+	destRect.y = worldY * GlobalVariables::rendererScale;
+	destRect.w = size.x * GlobalVariables::rendererScale;
+	destRect.h = size.y * GlobalVariables::rendererScale;
+
+	// Apply camera offset (same as drawChunks)
+	destRect.x -= (playerOffset.x * GlobalVariables::rendererScale) - ((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2);
+	destRect.y -= (playerOffset.y * GlobalVariables::rendererScale) - ((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2);
+
+	// Rotation angle
+	double angle = atan2(rotation.s, rotation.c) * (180.0 / M_PI);
 	SDL_Point center = { destRect.w / 2, destRect.h / 2 };
+
 	SDL_RenderCopyEx(
 		renderer,
 		texture,

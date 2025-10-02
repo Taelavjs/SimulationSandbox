@@ -77,19 +77,14 @@ void Game::handleEvents()
 	int xScreen{}, yScreen{};
 	if (e)
 	{
+		int xScreen, yScreen;
+		float x, y;
 		SDL_GetMouseState(&xScreen, &yScreen);
+		SDL_RenderWindowToLogical(Rendering::getRenderer(), xScreen, yScreen, &x, &y);
+		const SDL_Rect& playerRect = player->getPlayerPositionRect();
+		x = x / GlobalVariables::rendererScale + (playerRect.x + playerRect.w / 2) - ((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2) / GlobalVariables::rendererScale;
+		y = y / GlobalVariables::rendererScale + (playerRect.y + playerRect.h / 2) - ((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2) / GlobalVariables::rendererScale;
 
-		float logicalX, logicalY;
-		SDL_RenderWindowToLogical(Rendering::getRenderer(), xScreen, yScreen, &logicalX, &logicalY);
-
-		const int worldCenterX = (GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2;
-		const int worldCenterY = (GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2;
-
-		const int playerCenterX = player->getPlayerPositionRect().x + player->getPlayerPositionRect().w / 2;
-		const int playerCenterY = player->getPlayerPositionRect().y + player->getPlayerPositionRect().h / 2;
-
-		int x = static_cast<int>(logicalX) - worldCenterX + playerCenterX;
-		int y = static_cast<int>(logicalY) - worldCenterY + playerCenterY;
 		if (e[SDL_SCANCODE_P])
 		{
 			setRunning(false);
@@ -255,9 +250,9 @@ void Game::RenderThreads() {
 
 void Game::render()
 {
+	const auto& playerPositionRect = player->getPlayerPositionRect();
 	for (auto& ch : worldGeneration.getVecStore()) {
 		auto& rect = ch.second.getDirtyRect();
-		const auto& playerPositionRect = player->getPlayerPositionRect();
 		const Vector2D<int> playerCurrentChunk = {
 			(int)playerPositionRect.x / GlobalVariables::chunkSize,
 			(int)playerPositionRect.y / GlobalVariables::chunkSize
@@ -272,7 +267,7 @@ void Game::render()
 
 	isFirstRun == false;
 	Rendering::renderPlayer(player);
-	renderRigidBodies({ 1.f * player->getPlayerPositionRect().x, 1.f * player->getPlayerPositionRect().y });
+	renderRigidBodies({ (float)playerPositionRect.x + playerPositionRect.w / 2, (float)playerPositionRect.y + playerPositionRect.h / 2 });
 	Rendering::showRendering();
 }
 
