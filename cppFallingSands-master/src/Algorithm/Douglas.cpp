@@ -1,121 +1,154 @@
 #include "Douglas.hpp"
-#include <cmath>       // For std::sqrt, std::abs
-#include <limits>      // For std::numeric_limits
-#include <algorithm>   // For std::remove_if
+#include <cmath>         
+#include <limits>         
+#include <algorithm>      
 #include <unordered_set>
+#include <stack>         
+#include <utility>       
 
-// Define Polyline for clarity, assuming Vector2D is defined elsewhere.
 using Polyline = std::vector<Vector2D<float>>;
 
-// =================================================================
-// Optimized Implementation
-// =================================================================
-
-/**
- * @brief Segments a graph of points into polylines.
- *
- * This function is now non-destructive. It creates an internal copy of the
- * adjacency list to safely modify it while tracing paths. This provides a
- * much safer API, as the caller's original data is not altered.
- * @param adjList An adjacency list representing connections between points.
- * @return A vector of polylines (paths) found in the graph.
- */
 std::vector<Polyline> Douglas::SegmentingLines(const std::unordered_map<Vector2D<float>, std::vector<Vector2D<float>>>& adjList) {
 	std::vector<Polyline> polyLines;
-	// Create a mutable copy to work with, preserving the original input.
-	auto listPoints = adjList;
-
-	// Lambda to remove a specific neighbor connection (p1 -> p2).
-	auto remove_neighbor = [](std::unordered_map<Vector2D<float>, std::vector<Vector2D<float>>>& map, const Vector2D<float>& p1, const Vector2D<float>& p2) {
-		if (auto it = map.find(p1); it != map.end()) {
-			auto& neighbors = it->second;
-			neighbors.erase(std::remove(neighbors.begin(), neighbors.end(), p2), neighbors.end());
-		}
-		};
-
-	// Iterate through all potential starting points.
-	// Using a separate keys vector is necessary because we are modifying the map during iteration.
-	std::vector<Vector2D<float>> keys;
-	keys.reserve(listPoints.size());
-	for (const auto& [key, val] : listPoints) {
-		keys.push_back(key);
+	if (adjList.empty()) {
+		return polyLines;
 	}
 
-	for (const auto& start_point : keys) {
-		// If the start_point has already been consumed by another polyline, skip it.
-		if (listPoints.find(start_point) == listPoints.end() || listPoints.at(start_point).empty()) {
-			continue;
-		}
+	std::unordered_set<Vector2D<float>> visited_nodes;
+	visited_nodes.reserve(adjList.size());
 
-		Polyline current_polyline;
-		current_polyline.push_back(start_point);
-		Vector2D current_point = start_point;
+	// --- Phase 1: Trace all open polylines starting from endpoints ---
+	for (const auto& [node, neighbors] : adjList) {
+		// An endpoint has only one neighbor. Start tracing from here.
+		if (neighbors.size() == 1 && visited_nodes.find(node) == visited_nodes.end()) {
+			Polyline current_polyline;
+			Vector2D<float> current_point = node;
+			Vector2D<float> prev_point = current_point; // Invalid initial previous point
 
-		// Trace a path from the start point, consuming edges as we go.
-		while (!listPoints.at(current_point).empty()) {
-			// Take the next point from the adjacency list.
-			Vector2D<float> next_point = listPoints.at(current_point).back();
+			while (true) {
+				// If we've already processed this node, something is wrong, but break to be safe.
+				if (visited_nodes.count(current_point)) break;
 
-			// Remove the bidirectional edge between current_point and next_point.
-			remove_neighbor(listPoints, current_point, next_point);
-			remove_neighbor(listPoints, next_point, current_point);
+				current_polyline.push_back(current_point);
+				visited_nodes.insert(current_point);
 
-			current_polyline.push_back(next_point);
-			current_point = next_point;
+				const auto& current_neighbors = adjList.at(current_point);
 
-			// Stop if we have formed a closed loop.
-			if (current_point == start_point) {
-				break;
+				// Find the next node that is not the one we just came from.
+				auto it = std::find_if(current_neighbors.begin(), current_neighbors.end(),
+					[&](const Vector2D<float>& n) { return n != prev_point; });
+
+				if (it != current_neighbors.end()) {
+					// Move to the next point
+					prev_point = current_point;
+					current_point = *it;
+				}
+				else {
+					// Dead end, path is complete.
+					break;
+				}
+			}
+			if (current_polyline.size() > 1) {
+				polyLines.push_back(std::move(current_polyline));
 			}
 		}
+	}
 
-		if (current_polyline.size() > 1) {
-			polyLines.push_back(std::move(current_polyline));
+	for (const auto& [node, neighbors] : adjList) {
+		if (visited_nodes.find(node) == visited_nodes.end()) {
+			// This node must be part of a closed loop.
+			Polyline current_polyline;
+			Vector2D<float> start_point = node;
+			Vector2D<float> current_point = start_point;
+			Vector2D<float> prev_point = adjList.at(start_point).front(); // Arbitrarily pick a direction
+
+			// Manually add the first step to set up the loop
+			current_polyline.push_back(start_point);
+			visited_nodes.insert(start_point);
+			current_polyline.push_back(prev_point);
+			visited_nodes.insert(prev_point);
+
+			std::swap(current_point, prev_point); // current is now the second point, prev is the first
+
+			while (current_point != start_point) {
+				const auto& current_neighbors = adjList.at(current_point);
+				auto it = std::find_if(current_neighbors.begin(), current_neighbors.end(),
+					[&](const Vector2D<float>& n) { return n != prev_point; });
+
+				if (it != current_neighbors.end()) {
+					prev_point = current_point;
+					current_point = *it;
+					if (current_point != start_point) {
+						current_polyline.push_back(current_point);
+						visited_nodes.insert(current_point);
+					}
+				}
+				else {
+					// Should not happen in a well-formed closed loop
+					break;
+				}
+			}
+			if (current_polyline.size() > 1) {
+				polyLines.push_back(std::move(current_polyline));
+			}
 		}
 	}
 
 	return polyLines;
 }
 
-/**
- * @brief Simplifies a polyline using the Douglas-Peucker algorithm.
- *
- * This is the public interface. It sets up the result vector and calls the
- * recursive helper function.
- * @param original_polyline The polyline to simplify.
- * @param epsilon The tolerance for simplification.
- * @return A new, simplified polyline.
- */
+
 Polyline Douglas::DouglasPeucker(const Polyline& original_polyline, float epsilon) {
 	if (original_polyline.size() < 3) {
 		return original_polyline;
 	}
 
-	Polyline simplified_polyline;
-	// Reserve memory to potentially avoid reallocations.
-	simplified_polyline.reserve(original_polyline.size());
-	simplified_polyline.push_back(original_polyline.front());
+	std::vector<bool> markers(original_polyline.size(), false);
+	markers[0] = true;
+	markers.back() = true;
 
-	// Pre-calculate epsilon squared for performance.
+	std::stack<std::pair<size_t, size_t>> segments;
+	segments.push({ 0, original_polyline.size() - 1 });
+
 	const float epsilonSq = epsilon * epsilon;
-	simplifyRecursive(original_polyline, 0, original_polyline.size() - 1, epsilonSq, simplified_polyline);
+
+	while (!segments.empty()) {
+		auto [first, last] = segments.top();
+		segments.pop();
+
+		float maxDistSq = 0.0f;
+		size_t index = first;
+
+		for (size_t i = first + 1; i < last; ++i) {
+			float distSq = perpendicularDistanceSq(original_polyline[i], original_polyline[first], original_polyline[last]);
+			if (distSq > maxDistSq) {
+				maxDistSq = distSq;
+				index = i;
+			}
+		}
+
+		if (maxDistSq > epsilonSq) {
+			markers[index] = true; // This point is significant
+			// Push sub-segments onto the stack to be processed.
+			if (index - first > 1) {
+				segments.push({ first, index });
+			}
+			if (last - index > 1) {
+				segments.push({ index, last });
+			}
+		}
+	}
+
+	Polyline simplified_polyline;
+	simplified_polyline.reserve(original_polyline.size()); // Over-reserving is fine
+	for (size_t i = 0; i < original_polyline.size(); ++i) {
+		if (markers[i]) {
+			simplified_polyline.push_back(original_polyline[i]);
+		}
+	}
 
 	return simplified_polyline;
 }
-
-// --- Private Helper Functions ---
-
-/**
- * @brief Calculates the squared perpendicular distance from a point to a line segment.
- *
- * By working with squared distances, we avoid the expensive std::sqrt operation
- * inside the main loop of the simplification algorithm, only comparing squared values.
- * This function is now private, static, and marked noexcept.
- * @param p The point.
- * @param a The start of the line segment.
- * @param b The end of the line segment.
- * @return The squared perpendicular distance.
- */
 float Douglas::perpendicularDistanceSq(const Vector2D<float>& p, const Vector2D<float>& a, const Vector2D<float>& b) noexcept {
 	const float dx = b.x - a.x;
 	const float dy = b.y - a.y;
@@ -132,8 +165,6 @@ float Douglas::perpendicularDistanceSq(const Vector2D<float>& p, const Vector2D<
 	const float t = ((p.x - a.x) * dx + (p.y - a.y) * dy) / lengthSq;
 
 	// Find the nearest point on the infinite line.
-	// Note: The classic Douglas-Peucker uses distance to the infinite line,
-	// not the clamped line segment.
 	const float nearestX = a.x + t * dx;
 	const float nearestY = a.y + t * dy;
 
@@ -143,41 +174,3 @@ float Douglas::perpendicularDistanceSq(const Vector2D<float>& p, const Vector2D<
 	return distDx * distDx + distDy * distDy;
 }
 
-/**
- * @brief The recursive core of the Douglas-Peucker algorithm.
- *
- * @param points The original polyline.
- * @param first The index of the first point in the current segment.
- * @param last The index of the last point in the current segment.
- * @param epsilonSq The squared tolerance.
- * @param result The simplified polyline being built.
- */
-void Douglas::simplifyRecursive(const Polyline& points, size_t first, size_t last, float epsilonSq, Polyline& result) {
-	float maxDistSq = 0.0f;
-	size_t index = 0;
-
-	// Find the point with the maximum squared distance.
-	for (size_t i = first + 1; i < last; ++i) {
-		float distSq = perpendicularDistanceSq(points[i], points[first], points[last]);
-		if (distSq > maxDistSq) {
-			maxDistSq = distSq;
-			index = i;
-		}
-	}
-
-	// If the max distance is greater than epsilon, recursively simplify.
-	if (maxDistSq > epsilonSq) {
-		// Recurse on the first part.
-		simplifyRecursive(points, first, index, epsilonSq, result);
-		// Recurse on the second part.
-		simplifyRecursive(points, index, last, epsilonSq, result);
-	}
-	else {
-		// If the segment is simple enough, add the endpoint to the result.
-		// The check prevents adding a duplicate point if the last point of the
-		// previous recursive call is the same as this one.
-		if (result.back() != points[last]) {
-			result.push_back(points[last]);
-		}
-	}
-}

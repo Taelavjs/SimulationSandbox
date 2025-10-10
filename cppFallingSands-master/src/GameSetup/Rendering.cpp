@@ -128,8 +128,8 @@ void Rendering::showRendering() {
 void Rendering::drawLineF(const Vector2D<float>& startPosition, const Vector2D<float> endPosition,
 	const SDL_Color& color, const b2Vec2& playerCenter)
 {
-	const float worldCenterX = (GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2.0f;
-	const float worldCenterY = (GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2.0f;
+	const float worldCenterX = (GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / GlobalVariables::rendererScale;
+	const float worldCenterY = (GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / GlobalVariables::rendererScale;
 	SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, color.a);
 	SDL_RenderDrawLineF(renderer,
 		((startPosition.x - playerCenter.x) * GlobalVariables::rendererScale + worldCenterX),

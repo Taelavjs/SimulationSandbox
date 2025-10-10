@@ -53,7 +53,6 @@ RigidBody::RigidBody(
 		break;
 	}
 	default:
-		printf("Unsupported shape type!\n");
 		break;
 	}
 }
@@ -82,22 +81,18 @@ void RigidBody::draw(SDL_Renderer* renderer, Vector2D<float>& playerOffset) {
 	float halfWidth = size.x * 0.5f;
 	float halfHeight = size.y * 0.5f;
 
-	// World position of rigid body
 	float worldX = position.x - halfWidth;
 	float worldY = position.y - halfHeight;
 
-	// Apply same transformation as drawChunks
 	SDL_Rect destRect;
 	destRect.x = worldX * GlobalVariables::rendererScale;
 	destRect.y = worldY * GlobalVariables::rendererScale;
 	destRect.w = size.x * GlobalVariables::rendererScale;
 	destRect.h = size.y * GlobalVariables::rendererScale;
 
-	// Apply camera offset (same as drawChunks)
 	destRect.x -= (playerOffset.x * GlobalVariables::rendererScale) - ((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2);
 	destRect.y -= (playerOffset.y * GlobalVariables::rendererScale) - ((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2);
 
-	// Rotation angle
 	double angle = atan2(rotation.s, rotation.c) * (180.0 / M_PI);
 	SDL_Point center = { destRect.w / 2, destRect.h / 2 };
 

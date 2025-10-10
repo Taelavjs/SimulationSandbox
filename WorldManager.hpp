@@ -20,6 +20,10 @@ public:
 	void step();
 	b2WorldDef* GetWorld();
 	b2WorldId GetWorldId();
+
+private:
+	int updateCount = 0;
+	double deltaTimeAccumulated = 0.0;
 };
 
 #endif

@@ -50,12 +50,11 @@ Vector2D<int> WorldGeneration::getGlobalCoordinates(int chunkX, int chunkY, int 
 	return Vector2D(chunkX * GlobalVariables::chunkSize + localX, chunkY * GlobalVariables::chunkSize + localY);
 }
 
-Chunk& WorldGeneration::getChunk(const Vector2D<float>& chunkGlobalCoord) {
-	Vector2D<int> floatToIntVec = Vector2D<int>((int)chunkGlobalCoord.x, (int)chunkGlobalCoord.y);
-	if (!(floatToIntVec.x < GlobalVariables::worldChunkWidth && floatToIntVec.x >= 0 && floatToIntVec.y < GlobalVariables::worldChunkWidth && floatToIntVec.y >= 0)) {
+Chunk& WorldGeneration::getChunk(const Vector2D<int>& chunkGlobalCoord) {
+	if (!(chunkGlobalCoord.x < GlobalVariables::worldChunkWidth && chunkGlobalCoord.x >= 0 && chunkGlobalCoord.y < GlobalVariables::worldChunkWidth && chunkGlobalCoord.y >= 0)) {
 		return emptyChunk;
 	}
-	return worldVecStore[floatToIntVec];
+	return worldVecStore[chunkGlobalCoord];
 }
 
 

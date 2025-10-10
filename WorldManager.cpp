@@ -19,8 +19,12 @@ WorldManager::~WorldManager() {
 
 void WorldManager::step()
 {
-	b2World_Step(worldId, GlobalVariables::getDeltaTime(), 8);
-	b2Counters totalCount = b2World_GetCounters(worldId);
+	updateCount++;
+	deltaTimeAccumulated += GlobalVariables::getDeltaTime();
+	if (updateCount < 2) return;
+	b2World_Step(worldId, deltaTimeAccumulated, 2);
+	updateCount = 0;
+	deltaTimeAccumulated = 0.0;
 }
 
 b2WorldDef* WorldManager::GetWorld() {

@@ -54,6 +54,8 @@ private:
 	b2BodyId chunkBodyId = b2_nullBodyId;
 	Vector2dVector tris;
 	std::stack<std::pair<Vector2D<float>, Vector2D<float>>> lines;
+
+
 };
 
 #endif /* CHUNK */

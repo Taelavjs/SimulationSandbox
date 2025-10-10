@@ -187,22 +187,20 @@ void Game::updateSequence(const int& row, const int& col)
 	pixel->update(row, col, worldGeneration);
 }
 
+// CORRECTED LOGIC
 void Game::worker(const Vector2D<int>& globalChunk, const Vector2D<float>& playerCoords, chunkBoundingBox& box) {
 	int minRow = box.getMinY();
 	int maxRow = box.getMaxY();
 	int minCol = box.getMinX();
 	int maxCol = box.getMaxX();
-	for (int row = globalChunk.y * GlobalVariables::chunkSize + minRow; row <= globalChunk.y * GlobalVariables::chunkSize + maxRow; ++row) {
-		const Sint16 globalRow = globalChunk.y * GlobalVariables::chunkSize + row;
-
-		for (int col = globalChunk.x * GlobalVariables::chunkSize + minCol; col <= globalChunk.x * GlobalVariables::chunkSize + maxCol; ++col) {
-			const Sint16 globalCol = globalChunk.x * GlobalVariables::chunkSize + col;
-			updateSequence(row, col);
+	for (int row = minRow; row <= maxRow; ++row) {
+		const int globalRow = globalChunk.y * GlobalVariables::chunkSize + row;
+		for (int col = minCol; col <= maxCol; ++col) {
+			const int globalCol = globalChunk.x * GlobalVariables::chunkSize + col;
+			updateSequence(globalRow, globalCol);
 		}
 	}
-
 }
-
 void Game::MultiThreadWorker(const int startIndex, const int startYIndex,
 	const Vector2D<float>& playerCoords) {
 
@@ -214,7 +212,7 @@ void Game::MultiThreadWorker(const int startIndex, const int startYIndex,
 		if (std::abs(playerCurrentChunk.x - i) > 12) continue;
 		for (int j = startYIndex; j < GlobalVariables::worldChunkWidth; j += 2) {
 			if (std::abs(playerCurrentChunk.y - j) > 12) continue;
-			chunkBoundingBox& box = worldGeneration.getVecStore()[{i, j}].getDirtyRect();
+			chunkBoundingBox& box = worldGeneration.getChunk({ i, j }).getDirtyRect();
 			threadPool.enqueue([this, &box, playerCoords, i, j]() {
 				this->worker({ i, j }, playerCoords, box);
 				});
@@ -236,12 +234,20 @@ void Game::update() {
 	WorldManager::GetInstance().step();
 
 	player->update(Rendering::getRenderer(), worldGeneration);
-
-	for (auto& chunkstore : worldGeneration.getVecStore()) {
-		chunkstore.second.getDirtyRect().reset();
-		chunkstore.second.updateb2ChunkRb();
+	const auto& pos = player->getCoordinates();
+	const Vector2D<int> currChunk = { (int)(pos.x / GlobalVariables::chunkSize), (int)(pos.y / GlobalVariables::chunkSize) };
+	for (int i = currChunk.x - GlobalVariables::playerClippingSize; i < currChunk.x + GlobalVariables::playerClippingSize; i++) {
+		if (i < 0) continue;
+		if (i >= GlobalVariables::worldChunkWidth) continue;
+		for (int j = currChunk.y - GlobalVariables::playerClippingSize; j < currChunk.y + GlobalVariables::playerClippingSize; j++) {
+			if (j < 0) continue;
+			if (j >= GlobalVariables::worldChunkWidth) continue;
+			auto& chunk = worldGeneration.getChunk({ i, j });
+			if (!chunk.getDirtyRect().getIsDirty()) continue;
+			chunk.updateb2ChunkRb();
+			chunk.drawSimplifiedPolygonsTexture();
+		}
 	}
-
 	worldGeneration.clearPixelProcessed();
 }
 
@@ -251,21 +257,20 @@ void Game::RenderThreads() {
 void Game::render()
 {
 	const auto& playerPositionRect = player->getPlayerPositionRect();
-	for (auto& ch : worldGeneration.getVecStore()) {
-		auto& rect = ch.second.getDirtyRect();
-		const Vector2D<int> playerCurrentChunk = {
-			(int)playerPositionRect.x / GlobalVariables::chunkSize,
-			(int)playerPositionRect.y / GlobalVariables::chunkSize
-		};
-		if (std::abs(ch.first.x - playerCurrentChunk.x) > 12) continue;
-		if (std::abs(ch.first.y - playerCurrentChunk.y) > 12) continue;
-
-		ch.second.generateChunkTexture(playerPositionRect);
-		ch.second.RenderDirtyRectToTexture(playerPositionRect);
-		ch.second.SDLRenderFunctions(playerPositionRect);
+	const Vector2D<int> currChunk = { (int)(playerPositionRect.x / GlobalVariables::chunkSize), (int)(playerPositionRect.y / GlobalVariables::chunkSize) };
+	for (int i = currChunk.x - GlobalVariables::playerClippingSize; i < currChunk.x + GlobalVariables::playerClippingSize; i++) {
+		if (i < 0) continue;
+		if (i >= GlobalVariables::worldChunkWidth) continue;
+		for (int j = currChunk.y - GlobalVariables::playerClippingSize; j < currChunk.y + GlobalVariables::playerClippingSize; j++) {
+			if (j < 0) continue;
+			if (j >= GlobalVariables::worldChunkWidth) continue;
+			auto& chunk = worldGeneration.getChunk({ i, j });
+			chunk.generateChunkTexture(playerPositionRect);
+			chunk.RenderDirtyRectToTexture(playerPositionRect);
+			chunk.SDLRenderFunctions(playerPositionRect);
+			chunk.getDirtyRect().reset();
+		}
 	}
-
-	isFirstRun == false;
 	Rendering::renderPlayer(player);
 	renderRigidBodies({ (float)playerPositionRect.x + playerPositionRect.w / 2, (float)playerPositionRect.y + playerPositionRect.h / 2 });
 	Rendering::showRendering();

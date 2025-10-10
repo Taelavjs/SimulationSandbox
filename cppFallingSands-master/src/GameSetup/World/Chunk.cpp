@@ -61,7 +61,6 @@ const Vector2D<int>& Chunk::getGlobalCoords() {
 	return globalCoords;
 }
 
-// Render functions
 void Chunk::generateChunkTexture(const SDL_Rect& playerRect) {
 	if (texture == nullptr) {
 		CreateBaseTextures(Rendering::getRenderer());
@@ -83,32 +82,23 @@ void Chunk::generateChunkTexture(const SDL_Rect& playerRect) {
 }
 
 void Chunk::RenderDirtyRectToTexture(const SDL_Rect& playerRect) {
-	const uint32_t greenColor = 0xFF00FF00;
-	chunkBoundingBox& dirtyRect = getDirtyRect();
-	const int& minX = dirtyRect.getrMinX();
-	const int& minY = dirtyRect.getrMinY();
-	const int& maxX = dirtyRect.getrMaxX();
-	const int& maxY = dirtyRect.getrMaxY();
+	SDL_UpdateTexture(texture, NULL, pixels, GlobalVariables::chunkSize * sizeof(uint32_t));
 
 	if (dirtyRec.getIsDirty()) {
-		for (int x = minX; x < maxX; ++x) {
-			if (minY >= 0 && minY < GlobalVariables::chunkSize) {
-				pixels[minY * GlobalVariables::chunkSize + x] = greenColor;
-			}
-			if (maxY >= 0 && maxY < GlobalVariables::chunkSize) {
-				pixels[maxY * GlobalVariables::chunkSize + x] = greenColor;
-			}
-		}
-		for (int y = minY; y < maxY; ++y) {
-			if (minX >= 0 && minX < GlobalVariables::chunkSize) {
-				pixels[y * GlobalVariables::chunkSize + minX] = greenColor;
-			}
-			if (maxX >= 0 && maxX < GlobalVariables::chunkSize) {
-				pixels[y * GlobalVariables::chunkSize + maxX] = greenColor;
-			}
-		}
+		SDL_Renderer* renderer = Rendering::getRenderer();
+		SDL_Texture* originalTarget = SDL_GetRenderTarget(renderer);
+		SDL_SetRenderTarget(renderer, texture);
+		SDL_SetRenderDrawColor(renderer, 0, 255, 0, 255);
+		SDL_Rect debugRect = {
+			dirtyRec.getMinX(),
+			dirtyRec.getMinY(),
+			dirtyRec.getMaxX() - dirtyRec.getMinX(),
+			dirtyRec.getMaxY() - dirtyRec.getMinY()
+		};
+		SDL_RenderDrawRect(renderer, &debugRect);
+
+		SDL_SetRenderTarget(renderer, originalTarget);
 	}
-	SDL_UpdateTexture(texture, NULL, pixels, GlobalVariables::chunkSize * sizeof(uint32_t));
 }
 
 void Chunk::resetPixels(const uint32_t& blackColor) {
@@ -151,40 +141,46 @@ Uint8 getRandomColorComponent(std::mt19937& gen) {
 	std::uniform_int_distribution<> distrib(0, 255);
 	return (Uint8)distrib(gen);
 }
+unsigned seed = std::chrono::steady_clock::now().time_since_epoch().count();
+std::mt19937 gen(seed);
+Uint8 rand_r = getRandomColorComponent(gen);
+Uint8 rand_g = getRandomColorComponent(gen);
+Uint8 rand_b = getRandomColorComponent(gen);
 using Polyline = std::vector<Vector2D<float>>;
 void Chunk::drawSimplifiedPolygonsTexture() {
+
+
 	SDL_Renderer* renderer = Rendering::getRenderer();
 	if (linesTexture == nullptr) {
 		CreateBaseTextures(renderer);
 		SDL_SetTextureBlendMode(linesTexture, SDL_BLENDMODE_BLEND);
 	}
 
-	unsigned seed = std::chrono::steady_clock::now().time_since_epoch().count();
-	std::mt19937 gen(seed);
+
 	SDL_Texture* originalTarget = SDL_GetRenderTarget(renderer);
 	Uint8 r{}, g{}, b{}, a{};
 	SDL_GetRenderDrawColor(renderer, &r, &g, &b, &a);
 
 	SDL_SetRenderTarget(renderer, linesTexture);
 
-	Uint8 rand_r = getRandomColorComponent(gen);
-	Uint8 rand_g = getRandomColorComponent(gen);
-	Uint8 rand_b = getRandomColorComponent(gen);
+
 	SDL_SetRenderDrawColor(renderer, rand_r, rand_g, rand_b, 128);
 	b2BodyDef groundBodyDef = b2DefaultBodyDef();
 	groundBodyDef.position = { (float)globalCoords.x * GlobalVariables::chunkSize , (float)globalCoords.y * GlobalVariables::chunkSize };
-	chunkBodyId = b2CreateBody(WorldManager::GetInstance().GetWorldId(), &groundBodyDef);
+	if (!b2Body_IsValid(chunkBodyId)) {
+		chunkBodyId = b2CreateBody(WorldManager::GetInstance().GetWorldId(), &groundBodyDef);
+		SDL_RenderClear(renderer);
+	}
+	for (size_t i = 0; i < tris.size(); i += 3) {
+		if (i + 2 >= tris.size()) break;
+		const Vector2d& pA = tris[i];
+		const Vector2d& pB = tris[i + 1];
+		const Vector2d& pC = tris[i + 2];
 
-	//for (size_t i = 0; i < tris.size(); i += 3) {
-	//	if (i + 2 >= tris.size()) break;
-	//	const Vector2d& pA = tris[i];
-	//	const Vector2d& pB = tris[i + 1];
-	//	const Vector2d& pC = tris[i + 2];
-
-	//	SDL_RenderDrawLineF(renderer, pA.GetX(), pA.GetY(), pB.GetX(), pB.GetY());
-	//	SDL_RenderDrawLineF(renderer, pB.GetX(), pB.GetY(), pC.GetX(), pC.GetY());
-	//	SDL_RenderDrawLineF(renderer, pC.GetX(), pC.GetY(), pA.GetX(), pA.GetY());
-	//}
+		SDL_RenderDrawLineF(renderer, pA.GetX(), pA.GetY(), pB.GetX(), pB.GetY());
+		SDL_RenderDrawLineF(renderer, pB.GetX(), pB.GetY(), pC.GetX(), pC.GetY());
+		SDL_RenderDrawLineF(renderer, pC.GetX(), pC.GetY(), pA.GetX(), pA.GetY());
+	}
 
 	for (size_t i = 0; i + 2 < tris.size(); i += 3) {
 		const Vector2d& pA = tris[i];
@@ -196,7 +192,7 @@ void Chunk::drawSimplifiedPolygonsTexture() {
 			b2Vec2({pC.GetX(), pC.GetY()})
 		};
 		b2Hull hull = b2ComputeHull(points, 3);
-		b2Polygon roundedTriangle = b2MakePolygon(&hull, 0.001f);
+		b2Polygon roundedTriangle = b2MakePolygon(&hull, 0.04f);
 		b2ShapeDef groundShapeDef = b2DefaultShapeDef();
 
 		b2CreatePolygonShape(chunkBodyId, &groundShapeDef, &roundedTriangle);
@@ -240,8 +236,6 @@ void Chunk::updateb2ChunkRb() {
 		Triangulate::Process(a, tris);
 	}
 	drawSimplifiedPolygonsTexture();
-
-	dirtyRec.clearDirty();
 }
 
 
