@@ -15,7 +15,6 @@ std::vector<Polyline> Douglas::SegmentingLines(const std::unordered_map<Vector2D
 	}
 
 	std::unordered_set<Vector2D<float>> visited_nodes;
-	visited_nodes.reserve(adjList.size());
 
 	// --- Phase 1: Trace all open polylines starting from endpoints ---
 	for (const auto& [node, neighbors] : adjList) {
@@ -140,7 +139,6 @@ Polyline Douglas::DouglasPeucker(const Polyline& original_polyline, float epsilo
 	}
 
 	Polyline simplified_polyline;
-	simplified_polyline.reserve(original_polyline.size()); // Over-reserving is fine
 	for (size_t i = 0; i < original_polyline.size(); ++i) {
 		if (markers[i]) {
 			simplified_polyline.push_back(original_polyline[i]);

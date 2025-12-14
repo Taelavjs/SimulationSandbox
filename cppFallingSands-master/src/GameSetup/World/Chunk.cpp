@@ -221,15 +221,14 @@ void Chunk::updateb2ChunkRb() {
 	}
 
 	auto connectedLineGroups = Douglas::SegmentingLines(adjacency);
-	Vector2dVector a;
 	for (const auto& group : connectedLineGroups) {
 		if (group.size() < 3) continue;
-		std::vector<Vector2D<float>> simplified = Douglas::DouglasPeucker(group, 0.05f);
+		std::vector<Vector2D<float>> simplified = Douglas::DouglasPeucker(group, 1.2f);
 		if (group.front() == group.back() && simplified.front() != simplified.back()) {
 			simplified.push_back(simplified.front());
 		}
 		if (simplified.size() < 3) continue;
-
+		Vector2dVector a;
 		for (const auto& val : simplified) {
 			a.push_back(Vector2d(val.x, val.y));
 		}

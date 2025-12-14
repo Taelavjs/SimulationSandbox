@@ -79,14 +79,12 @@ bool Triangulate::Snip(const Vector2dVector& contour, int u, int v, int w, int n
 
 bool Triangulate::Process(const Vector2dVector& contour, Vector2dVector& result)
 {
-	/* allocate and initialize list of Vertices in polygon */
 
 	int n = contour.size();
 	if (n < 3) return false;
 
 	int* V = new int[n];
 
-	/* we want a counter-clockwise polygon in V */
 
 	if (0.0f < Area(contour))
 		for (int v = 0; v < n; v++) V[v] = v;

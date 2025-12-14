@@ -11,8 +11,6 @@ struct MarchingSquares {
 
 		std::vector<std::pair<Vector2D<float>, Vector2D<float>>> lines;
 		const int chunkSize = GlobalVariables::chunkSize;
-		// Reserve a reasonable amount, though the exact number of lines is unpredictable.
-		lines.reserve(chunkSize * chunkSize);
 
 		// Lambda to get the state of a pixel: 1 if solid (immoveable), 0 otherwise.
 		// Crucially, it returns 0 for coordinates outside the chunk,
