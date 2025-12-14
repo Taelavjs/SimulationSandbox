@@ -15,6 +15,8 @@
 #include "../../../PlayerRaycasts.hpp"
 #include "../../../PlayerAnchor.hpp"
 class Sprite;
+#include "../../../Camera.hpp"
+
 class Player {
 public:
 	Player(Sprite* sprite);
@@ -24,10 +26,10 @@ public:
 	const Vector2D<float>& getCoordinates();
 	const Vector2D<float>& getDimensions();
 	const SDL_Rect& getPlayerPositionRect();
-	void renderPlayer(SDL_Renderer* renderer, int screenWidth);
+	void renderPlayer(SDL_Renderer* renderer);
 	void renderDebugRects(SDL_Renderer* renderer);
 
-	void update(SDL_Renderer* renderer, WorldGeneration& worldGeneration);
+	void update(SDL_Renderer* renderer, WorldGeneration& worldGeneration, Camera& camera);
 	std::stack<SDL_Rect> getStackRender();
 
 	void playerInputHandler(SDL_Scancode e);
@@ -36,7 +38,6 @@ private:
 	bool checkAreaCollision(WorldGeneration& worldGeneration);
 	bool checkFeetCollision(WorldGeneration& worldGeneration);
 	int highestFeetCollisionPoint(WorldGeneration& worldGeneration);
-	SDL_Rect renderWorldToScreenCoords(SDL_Rect& rectToRender);
 	bool isFlipTexture();
 	void handleCollision(SDL_Rect* colliderRect);
 	void playerForcesInputs();

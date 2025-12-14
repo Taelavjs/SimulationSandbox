@@ -22,7 +22,7 @@ void WorldManager::step()
 	updateCount++;
 	deltaTimeAccumulated += GlobalVariables::getDeltaTime();
 	if (updateCount < 2) return;
-	b2World_Step(worldId, deltaTimeAccumulated, 2);
+	b2World_Step(worldId, deltaTimeAccumulated, 3);
 	updateCount = 0;
 	deltaTimeAccumulated = 0.0;
 }

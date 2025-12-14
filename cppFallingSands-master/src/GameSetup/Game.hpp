@@ -14,6 +14,7 @@
 #include "../../../SubChunkBoundingBox.hpp"
 #include "World/WorldGeneration.hpp"
 #include "../../../ThreadPool.hpp"
+#include "../../../Camera.hpp"
 
 class Rendering;
 class Player;
@@ -58,7 +59,7 @@ private:
 	Napalm* napalm;
 
 	TerrainGenerator terrainGenerator;
-
+	Camera& camera;
 
 
 	bool isRunning;

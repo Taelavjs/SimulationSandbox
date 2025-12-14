@@ -137,6 +137,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="b2ChunkGeneration.hpp" />
+    <ClInclude Include="Camera.hpp" />
     <ClInclude Include="cppFallingSands-master\src\Algorithm\MarchingSquares.hpp" />
     <ClInclude Include="cppFallingSands-master\src\Elements\BaseElements\Gas.hpp" />
     <ClInclude Include="cppFallingSands-master\src\Elements\BaseElements\Liquid.hpp" />
@@ -194,6 +195,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="b2ChunkGeneration.cpp" />
+    <ClCompile Include="Camera.cpp" />
     <ClCompile Include="cppFallingSands-master\src\Algorithm\MarchingSquares.cpp" />
     <ClCompile Include="cppFallingSands-master\src\Elements\BaseElements\Gas.cpp" />
     <ClCompile Include="cppFallingSands-master\src\Elements\BaseElements\Liquid.cpp" />

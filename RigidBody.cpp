@@ -2,6 +2,7 @@
 #include <box2d/box2d.h>
 #include "WorldManager.hpp"
 #include "cppFallingSands-master/src/Utility/GlobalVariables.hpp"
+#include "Camera.hpp"
 
 RigidBody::RigidBody(
 	ShapeType shapeType,
@@ -90,8 +91,8 @@ void RigidBody::draw(SDL_Renderer* renderer, Vector2D<float>& playerOffset) {
 	destRect.w = size.x * GlobalVariables::rendererScale;
 	destRect.h = size.y * GlobalVariables::rendererScale;
 
-	destRect.x -= (playerOffset.x * GlobalVariables::rendererScale) - ((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2);
-	destRect.y -= (playerOffset.y * GlobalVariables::rendererScale) - ((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2);
+	destRect.x -= (Camera::getCamPosition().x * GlobalVariables::rendererScale) - ((Camera::getCamSize().x) / 2);
+	destRect.y -= (Camera::getCamPosition().y * GlobalVariables::rendererScale) - ((Camera::getCamSize().y) / 2);
 
 	double angle = atan2(rotation.s, rotation.c) * (180.0 / M_PI);
 	SDL_Point center = { destRect.w / 2, destRect.h / 2 };

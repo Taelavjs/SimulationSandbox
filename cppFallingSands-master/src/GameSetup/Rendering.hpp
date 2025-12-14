@@ -18,8 +18,7 @@ public:
 	static void drawLine(const Vector2D<int>& startpPosition, const Vector2D<int> endPosition, const  SDL_Color& color, const SDL_Rect& playerCenter);
 	static void drawTexture(SDL_Texture* textureToRender, const SDL_Rect* rect, const SDL_Rect& playerCenter);
 
-	static void drawChunks(SDL_Texture* textureToRendert, SDL_Texture* debugTexture, const Vector2D<int> globalCoords, const SDL_Rect& playerRect);
-
+	static void drawChunks(SDL_Texture* textureToRender, SDL_Texture* debugTexture, const Vector2D<int>& globalCoords, const SDL_Rect& playerRect);
 
 private:
 	static void castRay(uint32_t* pixels, SDL_Renderer* renderer, const Pixel* vec[GlobalVariables::chunkSize][GlobalVariables::chunkSize], int startX, int startY, int endX, int endY);
@@ -36,7 +35,6 @@ private:
 	static int offsetY;
 	static uint32_t blackColor;
 	static uint32_t redColor;
-	static SDL_Rect camera;
 };
 
 #endif /* RENDERING_HPP */

@@ -15,7 +15,7 @@
 Game::Game()
 	: isRunning(true),
 	threadPool(2),
-
+	camera(Camera::getInstance()),
 	// Initialize PixelType members directly.
 	rockType(false, false, true, false, false, 20, 10, 0, SDL_MapRGBA(SDL_AllocFormat(SDL_PIXELFORMAT_RGBA32), 150, 170, 100, 255)),
 	sandType(true, false, true, false, false, 2, 5, 0, SDL_MapRGBA(SDL_AllocFormat(SDL_PIXELFORMAT_RGBA32), 200, 200, 0, 255)),
@@ -82,8 +82,8 @@ void Game::handleEvents()
 		SDL_GetMouseState(&xScreen, &yScreen);
 		SDL_RenderWindowToLogical(Rendering::getRenderer(), xScreen, yScreen, &x, &y);
 		const SDL_Rect& playerRect = player->getPlayerPositionRect();
-		x = x / GlobalVariables::rendererScale + (playerRect.x + playerRect.w / 2) - ((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2) / GlobalVariables::rendererScale;
-		y = y / GlobalVariables::rendererScale + (playerRect.y + playerRect.h / 2) - ((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2) / GlobalVariables::rendererScale;
+		x = x / GlobalVariables::rendererScale + (playerRect.x + playerRect.w / 2) - ((Camera::getCamSize().x) / 2) / GlobalVariables::rendererScale;
+		y = y / GlobalVariables::rendererScale + (playerRect.y + playerRect.h / 2) - ((Camera::getCamSize().y) / 2) / GlobalVariables::rendererScale;
 
 		if (e[SDL_SCANCODE_P])
 		{
@@ -233,7 +233,7 @@ void Game::update() {
 	MultiThreadWorker(1, 1, playerCoords);
 	WorldManager::GetInstance().step();
 
-	player->update(Rendering::getRenderer(), worldGeneration);
+	player->update(Rendering::getRenderer(), worldGeneration, camera);
 	const auto& pos = player->getCoordinates();
 	const Vector2D<int> currChunk = { (int)(pos.x / GlobalVariables::chunkSize), (int)(pos.y / GlobalVariables::chunkSize) };
 	for (int i = currChunk.x - GlobalVariables::playerClippingSize; i < currChunk.x + GlobalVariables::playerClippingSize; i++) {
@@ -264,7 +264,7 @@ void Game::render()
 		for (int j = currChunk.y - GlobalVariables::playerClippingSize; j < currChunk.y + GlobalVariables::playerClippingSize; j++) {
 			if (j < 0) continue;
 			if (j >= GlobalVariables::worldChunkWidth) continue;
-			auto& chunk = worldGeneration.getChunk({ i, j });
+			Chunk& chunk = worldGeneration.getChunk({ i, j });
 			chunk.generateChunkTexture(playerPositionRect);
 			chunk.RenderDirtyRectToTexture(playerPositionRect);
 			chunk.SDLRenderFunctions(playerPositionRect);

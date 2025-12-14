@@ -3,6 +3,7 @@
 #include <stack>
 #include <iostream>
 #include <vector>
+#include "../../../Camera.hpp"
 
 SDL_Window* Rendering::window = nullptr;
 SDL_Renderer* Rendering::renderer = nullptr;
@@ -10,38 +11,29 @@ int Rendering::offsetX = 0;
 int Rendering::offsetY = 0;
 uint32_t Rendering::blackColor = SDL_MapRGBA(SDL_AllocFormat(SDL_PIXELFORMAT_RGBA32), 0, 0, 30, 255);
 uint32_t Rendering::redColor = SDL_MapRGBA(SDL_AllocFormat(SDL_PIXELFORMAT_RGBA32), 255, 0, 0, 255);
-SDL_Rect Rendering::camera = { 0,0, GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth * GlobalVariables::rendererScale, GlobalVariables::rendererScale * GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth };
+//SDL_Rect Rendering::camera = { 0,0, GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth * GlobalVariables::rendererScale, GlobalVariables::rendererScale * GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth };
 // Revised Rendering.cpp
-
 void Rendering::setValues() {
 	SDL_Init(SDL_INIT_VIDEO);
 	std::cout << "Everything SDL Initialized Correctly" << '\n';
+	Camera& camera = Camera::getInstance();
 
-	int worldWidth = GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth;
-	int worldHeight = GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth;
+	int worldWidth = 1920;
+	int worldHeight = 1080;
 
-	// Window scale controls physical window size
-	const int windowScale = 5;  // or make this a GlobalVariable
-	camera.w = worldWidth * windowScale;
-	camera.h = worldHeight * windowScale;
+	camera.setCamSize(worldWidth, worldHeight);
 
 	Rendering::window = SDL_CreateWindow(
 		GlobalVariables::title.c_str(),
 		SDL_WINDOWPOS_CENTERED,
 		SDL_WINDOWPOS_CENTERED,
-		camera.w,
-		camera.h,
+		worldWidth,
+		worldHeight,
 		SDL_WINDOW_SHOWN
 	);
 	Rendering::renderer = SDL_CreateRenderer(Rendering::window, -1, 0);
 
-	// Calculate viewport scale: how many screen pixels per world pixel
-	float viewportScaleX = (float)camera.w / worldWidth;
-	float viewportScaleY = (float)camera.h / worldHeight;
-
-	// Use SDL's logical rendering size to handle the viewport scaling
 	SDL_RenderSetLogicalSize(renderer, worldWidth, worldHeight);
-	// This makes SDL automatically scale your rendering to fit the window
 
 	SDL_SetRenderTarget(renderer, nullptr);
 	SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
@@ -116,7 +108,7 @@ void Rendering::ShowSubchunks(uint32_t* pixels, const int& row, const int& col) 
 
 void Rendering::renderPlayer(Player* player) {
 	SDL_Rect AABB = player->getPlayerPositionRect();
-	player->renderPlayer(renderer, GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth);
+	player->renderPlayer(renderer);
 	std::stack<SDL_Rect> toRender = player->getStackRender();
 }
 
@@ -159,8 +151,8 @@ void Rendering::drawLine(const Vector2D<int>& startPosition, const Vector2D<int>
 void Rendering::drawTexture(SDL_Texture* textureToRender, const SDL_Rect* rect, const SDL_Rect& positionRectTopLeft)
 {
 	SDL_Rect dst = SDL_Rect{
-		(int)(-(positionRectTopLeft.w * GlobalVariables::rendererScale / 2) + (GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2) ,
-		(int)(-(positionRectTopLeft.h * GlobalVariables::rendererScale / 2) + (GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2)  ,
+		(int)(-(positionRectTopLeft.w * GlobalVariables::rendererScale / 2) + (Camera::getCamSize().x) / 2) ,
+		(int)(-(positionRectTopLeft.h * GlobalVariables::rendererScale / 2) + (Camera::getCamSize().y) / 2)  ,
 		(int)(positionRectTopLeft.w * GlobalVariables::rendererScale) ,
 		(int)(positionRectTopLeft.h * GlobalVariables::rendererScale)
 	};
@@ -175,23 +167,19 @@ void Rendering::drawTexture(SDL_Texture* textureToRender, const SDL_Rect* rect, 
 	SDL_RenderCopyEx(renderer, textureToRender, &testScaling, &dst, NULL, NULL, SDL_FLIP_NONE);
 	SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
 }
-void Rendering::drawChunks(SDL_Texture* textureToRender, SDL_Texture* debugTexture, const Vector2D<int> globalCoords, const SDL_Rect& playerRect)
-{
+void Rendering::drawChunks(SDL_Texture* textureToRender, SDL_Texture* debugTexture, const Vector2D<int>& globalCoords, const SDL_Rect& playerRect) {
+
+	Camera& camera = Camera::getInstance();
+
+	SDL_Rect dstRect = camera.calculateChunkScreenRect(globalCoords, playerRect);
+
 	SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
 	SDL_SetTextureBlendMode(debugTexture, SDL_BLENDMODE_BLEND);
-	const int globalOffputX = globalCoords.x * GlobalVariables::chunkSize;
-	const int globalOffputY = globalCoords.y * GlobalVariables::chunkSize;
-	SDL_Rect dstRect = {
-		(((GlobalVariables::chunkSize / GlobalVariables::worldChunkWidth)) + globalOffputX) * GlobalVariables::rendererScale ,
-		(((GlobalVariables::chunkSize / GlobalVariables::worldChunkWidth)) + globalOffputY) * GlobalVariables::rendererScale,
-		GlobalVariables::chunkSize * GlobalVariables::rendererScale,
-		GlobalVariables::chunkSize * GlobalVariables::rendererScale
-	};
 
-	dstRect.x -= (playerRect.x + playerRect.w / 2) * GlobalVariables::rendererScale - ((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2);
-	dstRect.y -= (playerRect.y + playerRect.h / 2) * GlobalVariables::rendererScale - ((GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2);
 	SDL_SetRenderDrawColor(renderer, 0, 0, 200, 255);
+
 	SDL_RenderCopy(renderer, textureToRender, NULL, &dstRect);
 	SDL_RenderCopy(renderer, debugTexture, NULL, &dstRect);
+
 	SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
 }

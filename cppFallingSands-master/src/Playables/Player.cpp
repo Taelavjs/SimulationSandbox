@@ -195,7 +195,7 @@ void Player::checkAreaCollision() {
 }
 
 
-void Player::update(SDL_Renderer* renderer, WorldGeneration& worldGeneration)
+void Player::update(SDL_Renderer* renderer, WorldGeneration& worldGeneration, Camera& camera)
 {
 	movementHandler.gravityTick(GlobalVariables::getDeltaTime());
 	playerCollision.UpdateAnchorsPositions({ positionPlayerCenter.x, positionPlayerCenter.y });
@@ -206,33 +206,20 @@ void Player::update(SDL_Renderer* renderer, WorldGeneration& worldGeneration)
 	// Update players positioning rect for use elsewhere and offputting camera coords
 	positionRectTopLeft.x = positionPlayerCenter.x - positionRectTopLeft.w / 2;
 	positionRectTopLeft.y = positionPlayerCenter.y - positionRectTopLeft.h / 2;
+
+	camera.setCamPosition(positionRectTopLeft);
 }
 
-SDL_Rect Player::renderWorldToScreenCoords(SDL_Rect& rectToRender) {
-	const int camOffsetX = (GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2 - positionPlayerCenter.x;
-	const int camOffsetY = (GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2 - positionPlayerCenter.y;
-	SDL_Rect screenRect = {
-		rectToRender.x + camOffsetX,
-		rectToRender.y + camOffsetY,
-		rectToRender.w,
-		rectToRender.h
-	};
-	return screenRect;
-}
-
-void Player::renderPlayer(SDL_Renderer* renderer, int screenWidth) {
+void Player::renderPlayer(SDL_Renderer* renderer) {
 	if (prev != stateManager.getCurrentState()) {
 		animations[prev].resetCounter();
 		prev = stateManager.getCurrentState();
+
 	}
 	SDL_Texture* texture = playerSprite->getTexture();
 	const SDL_Rect* rect = animations[stateManager.getCurrentState()].play();
 
-	SDL_Rect dst = SDL_Rect{
-		-(positionRectTopLeft.w / 2) + (GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2,
-		-(positionRectTopLeft.h / 2) + (GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2,
-		positionRectTopLeft.w,
-		positionRectTopLeft.h };
+	SDL_Rect dst = Camera::getInstance().calculateObjectScreenRect(positionRectTopLeft);
 
 	SDL_RendererFlip flip;
 	if (isFlipTexture()) {
@@ -241,8 +228,11 @@ void Player::renderPlayer(SDL_Renderer* renderer, int screenWidth) {
 	else {
 		flip = SDL_FLIP_NONE;
 	}
+	dst.h /= GlobalVariables::rendererScale;
+	dst.w /= GlobalVariables::rendererScale;
 
-	Rendering::drawTexture(texture, rect, positionRectTopLeft);
+	Rendering::drawTexture(texture, rect, dst);
+
 	playerCollision.DrawAnchors();
 	SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
 }
