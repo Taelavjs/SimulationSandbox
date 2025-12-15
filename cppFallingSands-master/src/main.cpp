@@ -11,6 +11,7 @@
 #include "./utility/ProceduralTerrainGen.hpp"
 #include "./utility/GlobalVariables.hpp"
 #include "../../WorldManager.hpp"
+#include "../../DynamicObject.cpp"
 
 class Sprite;
 class Pixel;
@@ -55,6 +56,8 @@ int main(int argc, char* argv[])
 	WorldManager& physicsWorld = WorldManager::GetInstance();
 	Game game;
 	game.init();
+
+	DynamicObject objectText(0, 0, "", "Testing Object");
 	while (game.getRunning())
 	{
 		system_timer.tick();

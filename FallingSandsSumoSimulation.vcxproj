@@ -168,6 +168,7 @@
     <ClInclude Include="cppFallingSands-master\src\Utility\Velocity.hpp" />
     <ClInclude Include="cppFallingSands-master\src\Algorithm\Douglas.hpp" />
     <ClInclude Include="DynamicRigidBody.hpp" />
+    <ClInclude Include="Object.hpp" />
     <ClInclude Include="PlayerAnchor.hpp" />
     <ClInclude Include="PlayerMovement.hpp" />
     <ClInclude Include="PlayerRaycasts.hpp" />
@@ -225,6 +226,7 @@
     <ClCompile Include="cppFallingSands-master\src\Utility\ProceduralTerrainGen.cpp" />
     <ClCompile Include="cppFallingSands-master\src\Utility\Velocity.cpp" />
     <ClCompile Include="cppFallingSands-master\src\Algorithm\Douglas.cpp" />
+    <ClCompile Include="DynamicObject.cpp" />
     <ClCompile Include="DynamicRigidBody.cpp" />
     <ClCompile Include="PlayerAnchor.cpp" />
     <ClCompile Include="PlayerMovement.cpp" />

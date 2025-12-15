@@ -230,6 +230,7 @@ void Player::renderPlayer(SDL_Renderer* renderer) {
 	}
 	dst.h /= GlobalVariables::rendererScale;
 	dst.w /= GlobalVariables::rendererScale;
+	dst.x += dst.w / 2;
 
 	Rendering::drawTexture(texture, rect, dst);
 

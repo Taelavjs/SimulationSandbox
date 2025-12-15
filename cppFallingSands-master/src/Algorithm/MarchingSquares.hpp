@@ -6,6 +6,59 @@
 #define MARCHING
 
 struct MarchingSquares {
+	static std::vector<std::pair<Vector2D<float>, Vector2D<float>>> runTexture(
+		const std::vector<uint32_t>& pixels,
+		int imageWidth
+	) {
+		std::vector<std::pair<Vector2D<float>, Vector2D<float>>> lines;
+
+		if (imageWidth == 0) return lines;
+		const int imageHeight = pixels.size() / imageWidth;
+		auto get_state = [&](int row, int col) -> int {
+			if (row < 0 || row >= imageHeight || col < 0 || col >= imageWidth) {
+				return 0;
+			}
+			int index = row * imageWidth + col;
+			if (index >= pixels.size()) {
+				return 0; // Safety check
+			}
+			return (pixels[index] != 0x00000000) ? 1 : 0;
+			};
+
+		for (int i = 0; i < imageHeight; i++) { // i = row
+			for (int j = 0; j < imageWidth; j++) { // j = col
+				if (get_state(i, j) == 0) {
+					continue;
+				}
+				if (get_state(i - 1, j) == 0) {
+					lines.push_back({
+						{ static_cast<float>(j),       static_cast<float>(i)     },
+						{ static_cast<float>(j + 1),   static_cast<float>(i)     }
+						});
+				}
+				if (get_state(i + 1, j) == 0) {
+					lines.push_back({
+						{ static_cast<float>(j),       static_cast<float>(i + 1) },
+						{ static_cast<float>(j + 1),   static_cast<float>(i + 1) }
+						});
+				}
+				if (get_state(i, j - 1) == 0) {
+					lines.push_back({
+						{ static_cast<float>(j),       static_cast<float>(i)     },
+						{ static_cast<float>(j),       static_cast<float>(i + 1) }
+						});
+				}
+				if (get_state(i, j + 1) == 0) {
+					lines.push_back({
+						{ static_cast<float>(j + 1),   static_cast<float>(i)     },
+						{ static_cast<float>(j + 1),   static_cast<float>(i + 1) }
+						});
+				}
+			}
+		}
+		return lines;
+	}
+
 	static std::vector<std::pair<Vector2D<float>, Vector2D<float>>> run(
 		Chunk& chunk) {
 

@@ -98,6 +98,8 @@ void Chunk::RenderDirtyRectToTexture(const SDL_Rect& playerRect) {
 		SDL_RenderDrawRect(renderer, &debugRect);
 
 		SDL_SetRenderTarget(renderer, originalTarget);
+		SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+
 	}
 }
 
@@ -120,7 +122,6 @@ void Chunk::createLinesTexture(std::stack<std::pair<Vector2D<float>, Vector2D<fl
 	SDL_SetRenderTarget(renderer, linesTexture);
 	SDL_RenderClear(renderer);
 	Uint8 r{}, g{}, b{}, a{};
-	SDL_GetRenderDrawColor(renderer, &r, &g, &b, &a);
 	SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
 	while (!lines.empty()) {
 		std::pair<Vector2D<float>, Vector2D<float>> line = lines.top();
@@ -134,7 +135,7 @@ void Chunk::createLinesTexture(std::stack<std::pair<Vector2D<float>, Vector2D<fl
 	SDL_RenderPresent(renderer);
 
 	SDL_SetRenderTarget(renderer, NULL);
-	SDL_SetRenderDrawColor(renderer, r, g, b, a);
+	SDL_SetRenderDrawColor(renderer, 0, 0, 0, a);
 
 }
 Uint8 getRandomColorComponent(std::mt19937& gen) {
@@ -164,7 +165,7 @@ void Chunk::drawSimplifiedPolygonsTexture() {
 	SDL_SetRenderTarget(renderer, linesTexture);
 
 
-	SDL_SetRenderDrawColor(renderer, rand_r, rand_g, rand_b, 128);
+	SDL_SetRenderDrawColor(renderer, 0, 0, 0, 5);
 	b2BodyDef groundBodyDef = b2DefaultBodyDef();
 	groundBodyDef.position = { (float)globalCoords.x * GlobalVariables::chunkSize , (float)globalCoords.y * GlobalVariables::chunkSize };
 	if (!b2Body_IsValid(chunkBodyId)) {
@@ -177,9 +178,9 @@ void Chunk::drawSimplifiedPolygonsTexture() {
 		const Vector2d& pB = tris[i + 1];
 		const Vector2d& pC = tris[i + 2];
 
-		SDL_RenderDrawLineF(renderer, pA.GetX(), pA.GetY(), pB.GetX(), pB.GetY());
-		SDL_RenderDrawLineF(renderer, pB.GetX(), pB.GetY(), pC.GetX(), pC.GetY());
-		SDL_RenderDrawLineF(renderer, pC.GetX(), pC.GetY(), pA.GetX(), pA.GetY());
+		//SDL_RenderDrawLineF(renderer, pA.GetX(), pA.GetY(), pB.GetX(), pB.GetY());
+		//SDL_RenderDrawLineF(renderer, pB.GetX(), pB.GetY(), pC.GetX(), pC.GetY());
+		//SDL_RenderDrawLineF(renderer, pC.GetX(), pC.GetY(), pA.GetX(), pA.GetY());
 	}
 
 	for (size_t i = 0; i + 2 < tris.size(); i += 3) {
