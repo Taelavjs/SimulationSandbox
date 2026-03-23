@@ -1,22 +1,15 @@
 #include "Sprite.hpp" // Test Commit
 #include "../GameSetup/Rendering.hpp"
 #include <iostream>
-Sprite::Sprite(const char* srcPath) {
-	SDL_Renderer* renderer = Rendering::getRenderer();
-	surface = IMG_Load(srcPath);
-	if (!surface) {
-		std::cerr << "Failed to load surface: " << IMG_GetError() << std::endl;
-		return;
-	}
 
-	texture = SDL_CreateTextureFromSurface(renderer, surface);
-	if (!texture) {
-		std::cerr << "Failed to create texture: " << SDL_GetError() << std::endl;
-	}
-}
-
-Sprite::Sprite(const char* srcPath, int& width, int& height, int& rows, int& cols)
+Sprite::Sprite()
 {
+	const char* srcPath{ "C:\\Users\\taela\\source\\repos\\FallingSandsSumoSimulation\\cppFallingSands-master\\Sprites\\AnimationSheet_Character.png" };
+	int width{ 32 };
+	int height{ 32 };
+	int rows{ 9 };
+	int cols{ 8 };
+
 	SDL_Renderer* renderer = Rendering::getRenderer();
 	rectSheet.resize(rows);
 	for (int i = 0; i < rows; ++i) {

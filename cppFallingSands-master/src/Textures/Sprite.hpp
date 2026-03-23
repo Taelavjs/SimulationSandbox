@@ -7,8 +7,7 @@
 
 class Sprite {
 public:
-	Sprite(const char* srcPath);
-	Sprite(const char* srcPath, int& width, int& height, int& rows, int& cols);
+	Sprite();
 	~Sprite();
 
 	// GETTERS/SETTERS

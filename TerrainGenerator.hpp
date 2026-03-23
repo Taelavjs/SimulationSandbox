@@ -20,7 +20,7 @@ public:
 		Sand* sand, Water* water, Rock* rock,
 		Smoke* smoke, Napalm* napalm, Oil* oil);
 	~TerrainGenerator();
-	void generateBlock(SDL_Renderer* renderer, std::unordered_map<Vector2D<int>, Chunk>& worldVecStore);
+	void generateBlock(std::unordered_map<Vector2D<int>, Chunk>& worldVecStore);
 	void pixelsToBlocks(std::vector<float> noise, Vector2D<int> worldQuad, Chunk& chunk);
 	void generateCorridors(std::vector<float> noise, Vector2D<int> worldQuad, Chunk& chunk);
 	Pixel* getSmokePtr();

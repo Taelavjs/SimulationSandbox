@@ -103,7 +103,7 @@ void TerrainGenerator::generateCorridors(std::vector<float> noise, Vector2D<int>
 	}
 }
 
-void TerrainGenerator::generateBlock(SDL_Renderer* renderer, std::unordered_map<Vector2D<int>, Chunk>& worldVecStore) {
+void TerrainGenerator::generateBlock(std::unordered_map<Vector2D<int>, Chunk>& worldVecStore) {
 	for (int i = 0; i < GlobalVariables::worldChunkWidth; i++) {
 		for (int j = 0; j < GlobalVariables::worldChunkWidth; j++) {
 			Pixel* vec[GlobalVariables::chunkSize][GlobalVariables::chunkSize] = { nullptr };
@@ -121,7 +121,6 @@ void TerrainGenerator::generateBlock(SDL_Renderer* renderer, std::unordered_map<
 		std::vector<std::vector<Vector2D<float>>> simplifiedPolyLines;
 		Chunk& currentChunk = mapEntry.second;
 		pixelsToBlocks(noiseMap, mapEntry.first, currentChunk);
-		//generateCorridors(terrainMap, mapEntry.first, currentChunk);
 		currentChunk.updateb2ChunkRb();
 	}
 }

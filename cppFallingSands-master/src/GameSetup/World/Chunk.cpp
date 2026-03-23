@@ -13,7 +13,7 @@
 #include "../Rendering.hpp"
 
 // Instantion and deletion
-
+// Create chunk at global chunk position
 Chunk::Chunk(Vector2D<int> chunkGlobalCoords)
 	:globalCoords(chunkGlobalCoords), texture(nullptr), linesTexture(nullptr)
 {
@@ -24,7 +24,7 @@ Chunk::Chunk(Vector2D<int> chunkGlobalCoords)
 		}
 	}
 }
-
+// Create empty placeholder chunk
 Chunk::Chunk()
 	:globalCoords(Vector2D(999, 999))
 {
@@ -36,13 +36,6 @@ Chunk::Chunk()
 			vec[i][j] = nullptr;
 		}
 	}
-}
-void Chunk::CreateBaseTextures(SDL_Renderer* renderer) {
-	texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_TARGET, GlobalVariables::chunkSize, GlobalVariables::chunkSize);
-	if (linesTexture == nullptr) {
-		linesTexture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_TARGET, GlobalVariables::chunkSize, GlobalVariables::chunkSize);
-	}
-
 }
 
 Chunk::~Chunk() {
@@ -57,10 +50,20 @@ Chunk::~Chunk() {
 	}
 	delete[] pixels;
 }
+
+// Creates empty square texture to cover entire chunk
+void Chunk::CreateBaseTextures(SDL_Renderer* renderer) {
+	texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_TARGET, GlobalVariables::chunkSize, GlobalVariables::chunkSize);
+	if (linesTexture == nullptr) {
+		linesTexture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_TARGET, GlobalVariables::chunkSize, GlobalVariables::chunkSize);
+	}
+}
+
 const Vector2D<int>& Chunk::getGlobalCoords() {
 	return globalCoords;
 }
 
+// Fill in chunk texture based on the current pixel blocks filling this chunk
 void Chunk::generateChunkTexture(const SDL_Rect& playerRect) {
 	if (texture == nullptr) {
 		CreateBaseTextures(Rendering::getRenderer());
@@ -81,6 +84,7 @@ void Chunk::generateChunkTexture(const SDL_Rect& playerRect) {
 	}
 }
 
+// Debug render to show updating region between frames
 void Chunk::RenderDirtyRectToTexture(const SDL_Rect& playerRect) {
 	SDL_UpdateTexture(texture, NULL, pixels, GlobalVariables::chunkSize * sizeof(uint32_t));
 
@@ -103,16 +107,17 @@ void Chunk::RenderDirtyRectToTexture(const SDL_Rect& playerRect) {
 	}
 }
 
+// Helper function to reset texture
 void Chunk::resetPixels(const uint32_t& blackColor) {
 	std::fill(pixels, pixels + (GlobalVariables::chunkSize * GlobalVariables::chunkSize), blackColor);
 }
-
 
 void Chunk::SDLRenderFunctions(const SDL_Rect& playerRect) {
 	Rendering::drawChunks(texture, linesTexture, globalCoords, playerRect);
 
 }
 
+// Debug render function to show output of terrain simplification
 void Chunk::createLinesTexture(std::stack<std::pair<Vector2D<float>, Vector2D<float>>> _lines, SDL_Renderer* renderer) {
 	lines = _lines;
 	if (linesTexture == nullptr) {
@@ -142,12 +147,15 @@ Uint8 getRandomColorComponent(std::mt19937& gen) {
 	std::uniform_int_distribution<> distrib(0, 255);
 	return (Uint8)distrib(gen);
 }
+
 unsigned seed = std::chrono::steady_clock::now().time_since_epoch().count();
 std::mt19937 gen(seed);
 Uint8 rand_r = getRandomColorComponent(gen);
 Uint8 rand_g = getRandomColorComponent(gen);
 Uint8 rand_b = getRandomColorComponent(gen);
 using Polyline = std::vector<Vector2D<float>>;
+
+// Generates b2 Rigid body to interact with b2 objects, and displays its debug render
 void Chunk::drawSimplifiedPolygonsTexture() {
 
 
@@ -207,6 +215,9 @@ int Chunk::size() {
 	return GlobalVariables::chunkSize;
 }
 
+/* Regernerate chunk rigid body to interact with Box2D objects
+* Should only be called when chunk content has been updated
+*/
 void Chunk::updateb2ChunkRb() {
 	if (!dirtyRec.getIsDirty()) return;
 	if (b2Body_IsValid(chunkBodyId)) {

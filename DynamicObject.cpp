@@ -148,6 +148,18 @@ public:
 
 	}
 
+	void update() {
+		if (b2Body_IsValid(bodyId)) {
+			b2Vec2 position = b2Body_GetPosition(bodyId);
+			auto rotation = b2Body_GetRotation(bodyId);
+
+			X = position.x;
+			Y = position.y;
+		}
+	}
+
+
+
 	b2BodyId bodyId;
 	std::string name;
 	SDL_Texture* texture;

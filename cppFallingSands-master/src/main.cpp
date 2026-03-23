@@ -57,7 +57,6 @@ int main(int argc, char* argv[])
 	Game game;
 	game.init();
 
-	DynamicObject objectText(0, 0, "", "Testing Object");
 	while (game.getRunning())
 	{
 		system_timer.tick();

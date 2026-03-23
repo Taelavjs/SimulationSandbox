@@ -58,6 +58,7 @@ public:
 	Pixel(const PixelType* type);
 	virtual ~Pixel() = default;
 	virtual Pixel* clone() const = 0;
+	// Updates the current pixel type in line with their functionality. 
 	virtual void update(int row, int col, WorldGeneration& worldGeneration) {};
 
 	// FIRE FUNCTIONALITY

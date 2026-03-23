@@ -9,6 +9,7 @@
 #include <random>
 #include "../../../RigidBody.hpp"
 #include "../../../WorldManager.hpp"
+#include "../../../DynamicObject.cpp"
 
 // INSTANTIATION AND DELETION
 
@@ -51,25 +52,13 @@ Game::~Game()
 
 void Game::init()
 {
-	const char* playerSpritePath{ "C:\\Users\\taela\\source\\repos\\FallingSandsSumoSimulation\\cppFallingSands-master\\Sprites\\AnimationSheet_Character.png" };
-
 	Rendering::setValues();
-
-	int width{ 32 };
-	int height{ 32 };
-	int rows{ 9 };
-	int cols{ 8 };
-	Sprite* playerSprite = new Sprite(playerSpritePath, width, height, rows, cols);
+	Sprite* playerSprite = new Sprite();
 	player = new Player(playerSprite);
-	terrainGenerator.generateBlock(Rendering::getRenderer(), worldGeneration.getVecStore());
-
-
+	terrainGenerator.generateBlock(worldGeneration.getVecStore());
 }
 
-// Player Clicking
-
-
-
+// Handles player input
 void Game::handleEvents()
 {
 	const Uint8* e = SDL_GetKeyboardState(&numKeys);
@@ -162,8 +151,7 @@ void Game::playerPlacedPixelsSquare(const int x, const int y, Pixel* type) {
 	}
 }
 
-// UPDATING  GRID
-
+// Logic to update a single pixel, sets its updated state and the state of its neighbors if required
 void Game::updateSequence(const int& row, const int& col)
 {
 	frameCount++;
@@ -187,7 +175,7 @@ void Game::updateSequence(const int& row, const int& col)
 	pixel->update(row, col, worldGeneration);
 }
 
-// CORRECTED LOGIC
+// Updates a region within a chunk
 void Game::worker(const Vector2D<int>& globalChunk, const Vector2D<float>& playerCoords, chunkBoundingBox& box) {
 	int minRow = box.getMinY();
 	int maxRow = box.getMaxY();
@@ -201,6 +189,8 @@ void Game::worker(const Vector2D<int>& globalChunk, const Vector2D<float>& playe
 		}
 	}
 }
+
+// Sets up multithreading to work on disconnected chunks, in set regions
 void Game::MultiThreadWorker(const int startIndex, const int startYIndex,
 	const Vector2D<float>& playerCoords) {
 
@@ -212,9 +202,10 @@ void Game::MultiThreadWorker(const int startIndex, const int startYIndex,
 		if (std::abs(playerCurrentChunk.x - i) > 12) continue;
 		for (int j = startYIndex; j < GlobalVariables::worldChunkWidth; j += 2) {
 			if (std::abs(playerCurrentChunk.y - j) > 12) continue;
-			chunkBoundingBox& box = worldGeneration.getChunk({ i, j }).getDirtyRect();
-			threadPool.enqueue([this, &box, playerCoords, i, j]() {
-				this->worker({ i, j }, playerCoords, box);
+			auto* box = &worldGeneration.getChunk({ i, j }).getDirtyRect();
+
+			threadPool.enqueue([this, box, playerCoords, i, j]() {
+				this->worker({ i, j }, playerCoords, *box);
 				});
 
 		}
@@ -273,6 +264,7 @@ void Game::render()
 	}
 	Rendering::renderPlayer(player);
 	renderRigidBodies({ (float)playerPositionRect.x + playerPositionRect.w / 2, (float)playerPositionRect.y + playerPositionRect.h / 2 });
+	renderDynamicObjs(worldDynamicObjs);
 	Rendering::showRendering();
 }
 
@@ -289,5 +281,12 @@ double Game::randomnumber()
 void Game::renderRigidBodies(Vector2D<float> playerOffset) {
 	for (const auto& ptr : rigidBodies) {
 		ptr->draw(Rendering::getRenderer(), playerOffset);
+	}
+}
+
+void Game::renderDynamicObjs(std::vector<std::unique_ptr<DynamicObject>>& dynamicObjects) { // Pass by reference	for (auto& ptr : dynamicObjects) {
+	for (auto& ptr : dynamicObjects) {
+		ptr->update(); // Use -> to call methods on the pointer
+		ptr->Render();
 	}
 }

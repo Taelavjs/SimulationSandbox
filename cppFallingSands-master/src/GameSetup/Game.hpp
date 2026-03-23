@@ -21,6 +21,7 @@ class Player;
 class Sprite;
 class Chunk;
 class RigidBody;
+class DynamicObject;
 
 class Game {
 public:
@@ -41,7 +42,7 @@ public:
 	void updateSequence(const int& row, const int& col);
 	void worker(const Vector2D<int>& globalChunk, const Vector2D<float>& playerCoords, chunkBoundingBox& box);
 	void renderRigidBodies(Vector2D<float> playerOffset);
-
+	void renderDynamicObjs(std::vector<std::unique_ptr<DynamicObject>>& dynamicObjects);
 private:
 	int frameCount{ 0 };
 	PixelType rockType;
@@ -73,6 +74,7 @@ private:
 	bool isFirstRun{ true };
 	ThreadPool threadPool;
 	std::vector<std::unique_ptr<RigidBody>> rigidBodies;
+	std::vector<std::unique_ptr<DynamicObject>> worldDynamicObjs; // NEW
 };
 
 #endif // GAME_HPP
