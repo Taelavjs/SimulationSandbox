@@ -35,8 +35,7 @@ public:
 		MyRayCastContext castRayPositive(b2Vec2 startAnchor, b2WorldId myWorldId, b2QueryFilter viewFilter);
 		MyRayCastContext castRayNegative(b2Vec2 startAnchor, b2WorldId myWorldId, b2QueryFilter viewFilter);
 
-		void drawRay(b2Vec2 start, const b2Vec2& playerCenter);
-
+		void drawRay(b2Vec2 start);
 		void setPositiveEnabled(const bool& enabled);
 		bool getPositiveEnabled();
 

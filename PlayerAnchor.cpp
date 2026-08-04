@@ -48,22 +48,42 @@ PlayerAnchor::Raycast::MyRayCastContext PlayerAnchor::Raycast::castRayNegative(
 	return context;
 }
 
-void PlayerAnchor::Raycast::drawRay(b2Vec2 start, const b2Vec2& playerCenter) {
-	float startX = start.x;
-	float startY = start.y;
-	float endX = start.x + rayDirection.x;
-	float endY = start.y + rayDirection.y;
+void PlayerAnchor::Raycast::drawRay(b2Vec2 start)
+{
+	b2Vec2 positiveEnd = start + rayDirection;
 
-	if (isPositiveEnabled) {
+	if (isPositiveEnabled)
+	{
+		SDL_Color positiveColor{
+			static_cast<Uint8>(r1),
+			static_cast<Uint8>(g1),
+			static_cast<Uint8>(b1),
+			255
+		};
 
-		Rendering::drawLineF({ startX, startY }, { endX, endY }, { r1, g1, b1, 255 }, playerCenter);
+		Rendering::drawLineF(
+			start,
+			positiveEnd,
+			positiveColor
+		);
 	}
 
-	endX = start.x - rayDirection.x;
-	endY = start.y - rayDirection.y;
+	b2Vec2 negativeEnd = start - rayDirection;
 
-	if (isNegativeEnabled) {
-		Rendering::drawLineF({ startX, startY }, { endX, endY }, { r2, g2, b2, 255 }, playerCenter);
+	if (isNegativeEnabled)
+	{
+		SDL_Color negativeColor{
+			static_cast<Uint8>(r2),
+			static_cast<Uint8>(g2),
+			static_cast<Uint8>(b2),
+			255
+		};
+
+		Rendering::drawLineF(
+			start,
+			negativeEnd,
+			negativeColor
+		);
 	}
 }
 

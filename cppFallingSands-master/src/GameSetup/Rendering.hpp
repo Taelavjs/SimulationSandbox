@@ -13,9 +13,9 @@ public:
 	static SDL_Renderer* getRenderer();
 	static void renderPlayer(Player* player);
 	static void showRendering();
-	static void drawLineF(const Vector2D<float>& startpPosition, const Vector2D<float> endPosition, const  SDL_Color& color, const b2Vec2& playerCenter);
+	static void drawLineF(const b2Vec2& startPosition, const b2Vec2& endPosition, const SDL_Color& color);
 	static void drawLine(const Vector2D<int>& startpPosition, const Vector2D<int> endPosition, const  SDL_Color& color, const SDL_Rect& playerCenter);
-	static void drawTexture(SDL_Texture* textureToRender, const SDL_Rect* rect, const SDL_Rect& playerCenter);
+	static void drawTexture(SDL_Texture* textureToRender, const SDL_Rect* rect, const SDL_Rect& playerCenter, SDL_RendererFlip flip);
 
 	static void drawChunks(SDL_Texture* textureToRender, SDL_Texture* debugTexture, const Vector2D<int>& globalCoords, const SDL_Rect& playerRect);
 

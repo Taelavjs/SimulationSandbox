@@ -32,8 +32,8 @@ Player::Player(Sprite* sprite) :
 {
 	positionPlayerCenter.x = 5.f;
 	positionPlayerCenter.y = -190.f;
-	positionRectTopLeft.w = 6;
-	positionRectTopLeft.h = 10;
+	positionRectTopLeft.w = 16;
+	positionRectTopLeft.h = 16;
 
 
 	SDL_Texture* texture = playerSprite->getTexture();
@@ -158,23 +158,36 @@ void Player::checkAreaCollision() {
 		playerCollision.setRightFootEnabled(true);
 	}
 
-	if (leftFoot.hit || rightFoot.hit) {
-		if (movementHandler.getYVelocity() >= 0) {
-			isGrounded = true;
-			movementHandler.setYVelocity(0.f);
+	if (leftFoot.hit || rightFoot.hit)
+	{
+		float groundY;
+		if (leftFoot.hit && rightFoot.hit) {
+			groundY = std::min(leftFoot.point.y, rightFoot.point.y);
+		}
+		else if (leftFoot.hit) {
+			groundY = leftFoot.point.y;
+		}
+		else {
+			groundY = rightFoot.point.y;
+		}
 
-			if (leftFoot.hit && rightFoot.hit) {
-				positionPlayerCenter.y = std::min(leftFoot.point.y, rightFoot.point.y) - positionRectTopLeft.h / 2;
-			}
-			else if (leftFoot.hit) {
-				positionPlayerCenter.y = leftFoot.point.y - positionRectTopLeft.h / 2;
-			}
-			else {
-				positionPlayerCenter.y = rightFoot.point.y - positionRectTopLeft.h / 2;
-			}
+		if (movementHandler.getYVelocity() >= 0.0f)
+		{
+			isGrounded = true;
+			movementHandler.setYVelocity(0.0f);
+
+			positionPlayerCenter.y =
+				groundY - positionRectTopLeft.h / 2.0f;
+		}
+		else
+		{
+			isGrounded = false;
 		}
 	}
-
+	else
+	{
+		isGrounded = false;
+	}
 
 
 
@@ -198,54 +211,53 @@ void Player::checkAreaCollision() {
 void Player::update(SDL_Renderer* renderer, WorldGeneration& worldGeneration, Camera& camera)
 {
 	movementHandler.gravityTick(GlobalVariables::getDeltaTime());
-	playerCollision.UpdateAnchorsPositions({ positionPlayerCenter.x, positionPlayerCenter.y });
-	checkAreaCollision();
-	updatePlayerPositionWithVelocity();
-	std::cout << positionPlayerCenter.x << " : " << positionPlayerCenter.y << " : " << movementHandler.getXVelocity() << " : " << movementHandler.getYVelocity() << '\n';
 
-	// Update players positioning rect for use elsewhere and offputting camera coords
+	checkAreaCollision();
+
+	updatePlayerPositionWithVelocity();
+
 	positionRectTopLeft.x = positionPlayerCenter.x - positionRectTopLeft.w / 2;
 	positionRectTopLeft.y = positionPlayerCenter.y - positionRectTopLeft.h / 2;
+
+	playerCollision.UpdateAnchorsPositions({
+		positionPlayerCenter.x,
+		positionPlayerCenter.y
+		});
 
 	camera.setCamPosition(positionRectTopLeft);
 }
 
-void Player::renderPlayer(SDL_Renderer* renderer) {
+void Player::renderPlayer(SDL_Renderer* renderer)
+{
 	if (prev != stateManager.getCurrentState()) {
 		animations[prev].resetCounter();
 		prev = stateManager.getCurrentState();
-
 	}
+
 	SDL_Texture* texture = playerSprite->getTexture();
+	stateManager.updatePlayerState({ movementHandler.getXVelocity(), movementHandler.getYVelocity() }, isGrounded);
 	const SDL_Rect* rect = animations[stateManager.getCurrentState()].play();
 
-	SDL_Rect dst = Camera::getInstance().calculateObjectScreenRect(positionRectTopLeft);
+	SDL_Rect dst = Camera::getInstance().WorldToScreen(positionRectTopLeft);
 
-	SDL_RendererFlip flip;
-	if (isFlipTexture()) {
-		flip = SDL_FLIP_HORIZONTAL;
-	}
-	else {
-		flip = SDL_FLIP_NONE;
-	}
-	dst.h /= GlobalVariables::rendererScale;
-	dst.w /= GlobalVariables::rendererScale;
-	dst.x += dst.w / 2;
+	SDL_RendererFlip flip = isFlipTexture()
+		? SDL_FLIP_HORIZONTAL
+		: SDL_FLIP_NONE;
 
-	Rendering::drawTexture(texture, rect, dst);
+	Rendering::drawTexture(texture, rect, dst, flip);
 
 	playerCollision.DrawAnchors();
 	SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
 }
 
 bool Player::isFlipTexture() {
-	//if (playerVelocity.x < 0) {
-	//	isFlipped = true;
-	//}
-	//else {
-	//	isFlipped = false;
-	//}
-	//return isFlipped;
-	return false;
+
+	if (movementHandler.getXVelocity() < 0) {
+		isFlipped = true;
+	}
+	else {
+		isFlipped = false;
+	}
+	return isFlipped;
 }
 

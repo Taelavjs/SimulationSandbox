@@ -103,8 +103,17 @@ void PlayerRayCasts::UpdateAnchorsPositions(b2Vec2 newPlayerCenter) {
 	centerAnchor.updateAnchorPosition(newPlayerCenter);
 };
 
-void PlayerRayCasts::DrawAnchors() {
-	leftTorsoAnchor.f.drawRay(leftTorsoAnchor.getAnchorPosition(), leftTorsoAnchor.playerCenter);
-	rightTorsoAnchor.f.drawRay(rightTorsoAnchor.getAnchorPosition(), leftTorsoAnchor.playerCenter);
-	centerAnchor.f.drawRay(centerAnchor.getAnchorPosition(), leftTorsoAnchor.playerCenter);
-};
+void PlayerRayCasts::DrawAnchors()
+{
+	leftTorsoAnchor.f.drawRay(
+		leftTorsoAnchor.getAnchorPosition()
+	);
+
+	rightTorsoAnchor.f.drawRay(
+		rightTorsoAnchor.getAnchorPosition()
+	);
+
+	centerAnchor.f.drawRay(
+		centerAnchor.getAnchorPosition()
+	);
+}

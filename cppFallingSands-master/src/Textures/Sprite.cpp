@@ -60,8 +60,7 @@ Sprite::~Sprite() {
 	SDL_FreeSurface(surface);
 }
 
-// This is flawed but works fine - sprite animation is based on fps not time currently
-// This is not universally reusable
+
 // SDL_Rect* Sprite::blinkCycle(){
 //     if(rowTwoCounter >= 2) {
 //         rowTwoCounter = 0;

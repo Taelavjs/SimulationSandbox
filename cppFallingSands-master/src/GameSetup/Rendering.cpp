@@ -50,20 +50,15 @@ Rendering::~Rendering()
 SDL_Renderer* Rendering::getRenderer() {
 	return renderer;
 };
-// 1. Creating texture of chunk
-
-// 2. Displaying it opposite of players position
-
-// 3. Deleting Texture
 
 void Rendering::ShowSubchunks(uint32_t* pixels, const int& row, const int& col) {
 	if (row % GlobalVariables::subChunkSizeX == 0 || col % GlobalVariables::subChunkSizeX == 0) pixels[row * GlobalVariables::chunkSize + col] = redColor;
 }
 
 void Rendering::renderPlayer(Player* player) {
-	SDL_Rect AABB = player->getPlayerPositionRect();
 	player->renderPlayer(renderer);
-	std::stack<SDL_Rect> toRender = player->getStackRender();
+	// DEBUG RENDER QUEUE
+	//std::stack<SDL_Rect> toRender = player->getStackRender();
 }
 
 void Rendering::showRendering() {
@@ -71,18 +66,17 @@ void Rendering::showRendering() {
 	SDL_RenderClear(renderer);
 }
 
-void Rendering::drawLineF(const Vector2D<float>& startPosition, const Vector2D<float> endPosition,
-	const SDL_Color& color, const b2Vec2& playerCenter)
+void Rendering::drawLineF(const b2Vec2& startPosition,
+	const b2Vec2& endPosition,
+	const SDL_Color& color)
 {
-	const float worldCenterX = (GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / GlobalVariables::rendererScale;
-	const float worldCenterY = (GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / GlobalVariables::rendererScale;
+	const Camera& camera = Camera::getInstance();
+
+	b2Vec2 screenStart = camera.worldToScreenPoint(startPosition);
+	b2Vec2 screenEnd = camera.worldToScreenPoint(endPosition);
+
 	SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, color.a);
-	SDL_RenderDrawLineF(renderer,
-		((startPosition.x - playerCenter.x) * GlobalVariables::rendererScale + worldCenterX),
-		((startPosition.y - playerCenter.y) * GlobalVariables::rendererScale + worldCenterY),
-		((endPosition.x - playerCenter.x) * GlobalVariables::rendererScale + worldCenterX),
-		((endPosition.y - playerCenter.y) * GlobalVariables::rendererScale + worldCenterY));
-	SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
+	SDL_RenderDrawLineF(renderer, screenStart.x, screenStart.y, screenEnd.x, screenEnd.y);
 }
 
 void Rendering::drawLine(const Vector2D<int>& startPosition, const Vector2D<int> endPosition,
@@ -102,38 +96,38 @@ void Rendering::drawLine(const Vector2D<int>& startPosition, const Vector2D<int>
 		((endPosition.y - playerCenter.y) * GlobalVariables::rendererScale + worldCenterY));
 	SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
 }
-void Rendering::drawTexture(SDL_Texture* textureToRender, const SDL_Rect* rect, const SDL_Rect& positionRectTopLeft)
+void Rendering::drawTexture(
+	SDL_Texture* textureToRender,
+	const SDL_Rect* rect,
+	const SDL_Rect& dst,
+	SDL_RendererFlip flip)
 {
-	SDL_Rect dst = SDL_Rect{
-		(int)(-(positionRectTopLeft.w * GlobalVariables::rendererScale / 2) + (Camera::getCamSize().x) / 2) ,
-		(int)(-(positionRectTopLeft.h * GlobalVariables::rendererScale / 2) + (Camera::getCamSize().y) / 2)  ,
-		(int)(positionRectTopLeft.w * GlobalVariables::rendererScale) ,
-		(int)(positionRectTopLeft.h * GlobalVariables::rendererScale)
-	};
-	SDL_Rect testScaling =
-	{
-		rect->x   ,
-		rect->y   ,
-		rect->w  ,
-		rect->h
-	};
-	SDL_SetRenderDrawColor(renderer, 0, 0, 200, 255);
-	SDL_RenderCopyEx(renderer, textureToRender, &testScaling, &dst, NULL, NULL, SDL_FLIP_NONE);
-	SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
+	SDL_RenderCopyEx(
+		renderer,
+		textureToRender,
+		rect,
+		&dst,
+		0.0,
+		nullptr,
+		flip
+	);
 }
 void Rendering::drawChunks(SDL_Texture* textureToRender, SDL_Texture* debugTexture, const Vector2D<int>& globalCoords, const SDL_Rect& playerRect) {
 
 	Camera& camera = Camera::getInstance();
 
-	SDL_Rect dstRect = camera.calculateChunkScreenRect(globalCoords, playerRect);
+	SDL_Rect worldRect{
+		globalCoords.x * GlobalVariables::chunkSize,
+		globalCoords.y * GlobalVariables::chunkSize,
+		GlobalVariables::chunkSize,
+		GlobalVariables::chunkSize
+	};
+
+	SDL_Rect dstRect = camera.WorldToScreen(worldRect);
 
 	SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
 	SDL_SetTextureBlendMode(debugTexture, SDL_BLENDMODE_BLEND);
 
-	SDL_SetRenderDrawColor(renderer, 0, 0, 200, 255);
-
-	SDL_RenderCopy(renderer, textureToRender, NULL, &dstRect);
-	SDL_RenderCopy(renderer, debugTexture, NULL, &dstRect);
-
-	SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
+	SDL_RenderCopy(renderer, textureToRender, nullptr, &dstRect);
+	SDL_RenderCopy(renderer, debugTexture, nullptr, &dstRect);
 }
