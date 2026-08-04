@@ -63,14 +63,23 @@ void Game::init()
 	noiseMapWorld = terrainGenerator.generateNoiseMap();
 
 	// Generate 0,0 chunk at start
-	terrainGenerator.GenerateChunkFromNoise(terrainMapWorld, noiseMapWorld, worldGeneration.getVecStore()[Vector2D(0, 0)], Vector2D(0, 0));
-	liveChunks.push_back(Vector2D(0, 0));
-	terrainGenerator.GenerateChunkFromNoise(terrainMapWorld, noiseMapWorld, worldGeneration.getVecStore()[Vector2D(1, 0)], Vector2D(0, 0));
-	liveChunks.push_back(Vector2D(1, 0));
-	terrainGenerator.GenerateChunkFromNoise(terrainMapWorld, noiseMapWorld, worldGeneration.getVecStore()[Vector2D(1, 1)], Vector2D(0, 0));
-	liveChunks.push_back(Vector2D(1, 1));
-	terrainGenerator.GenerateChunkFromNoise(terrainMapWorld, noiseMapWorld, worldGeneration.getVecStore()[Vector2D(0, 1)], Vector2D(0, 0));
-	liveChunks.push_back(Vector2D(0, 1));
+	for (int y = 0; y < 2; ++y)
+	{
+		for (int x = 0; x < 2; ++x)
+		{
+			Chunk& chunk = worldGeneration.createChunk({ x, y });
+
+			terrainGenerator.GenerateChunkFromNoise(
+				terrainMapWorld,
+				noiseMapWorld,
+				chunk,
+				{ x, y }
+			);
+
+			liveChunks.push_back({ x, y });
+		}
+	}
+
 }
 
 // Handles player input

@@ -6,7 +6,7 @@
 class GlobalVariables {
 public:
 	static const int fps;
-	const static inline int chunkSize{ 64 };
+	const static inline int chunkSize{ 128 };
 	static const int worldChunkWidth{ 64 };
 	static const int playerClippingSize{ 44 };
 	static const float rendererScale;
