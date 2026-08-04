@@ -1,6 +1,6 @@
 #include "../Elements/BaseElements/Pixel.hpp"
 #include <vector>
-#include "../Utility/Velocity.hpp" // Assuming this contains Vector2D
+#include "../Utility/Velocity.hpp"
 
 #ifndef MARCHING
 #define MARCHING

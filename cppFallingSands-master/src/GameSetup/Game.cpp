@@ -52,9 +52,13 @@ Game::~Game()
 
 void Game::init()
 {
+	// Init rendering
 	Rendering::setValues();
+
+	// Player Init
 	Sprite* playerSprite = new Sprite();
 	player = new Player(playerSprite);
+	// Generate World
 	terrainGenerator.generateBlock(worldGeneration.getVecStore());
 }
 
@@ -177,10 +181,10 @@ void Game::updateSequence(const int& row, const int& col)
 
 // Updates a region within a chunk
 void Game::worker(const Vector2D<int>& globalChunk, const Vector2D<float>& playerCoords, chunkBoundingBox& box) {
-	int minRow = box.getMinY();
-	int maxRow = box.getMaxY();
-	int minCol = box.getMinX();
-	int maxCol = box.getMaxX();
+	const int minRow = box.getMinY();
+	const int maxRow = box.getMaxY();
+	const int minCol = box.getMinX();
+	const int maxCol = box.getMaxX();
 	for (int row = minRow; row <= maxRow; ++row) {
 		const int globalRow = globalChunk.y * GlobalVariables::chunkSize + row;
 		for (int col = minCol; col <= maxCol; ++col) {

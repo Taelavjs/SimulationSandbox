@@ -10,7 +10,6 @@ class Player;
 class Rendering {
 public:
 	static void setValues();
-	static void renderGrid(Chunk& vec, Player* player, Vector2D<int> globalCoords);
 	static SDL_Renderer* getRenderer();
 	static void renderPlayer(Player* player);
 	static void showRendering();
@@ -21,8 +20,6 @@ public:
 	static void drawChunks(SDL_Texture* textureToRender, SDL_Texture* debugTexture, const Vector2D<int>& globalCoords, const SDL_Rect& playerRect);
 
 private:
-	static void castRay(uint32_t* pixels, SDL_Renderer* renderer, const Pixel* vec[GlobalVariables::chunkSize][GlobalVariables::chunkSize], int startX, int startY, int endX, int endY);
-	static void castRays(uint32_t* pixels, SDL_Renderer* renderer, const Pixel*& vec, int row, int col);
 	static void ShowSubchunks(uint32_t* pixels, const int& row, const int& col);
 
 private:

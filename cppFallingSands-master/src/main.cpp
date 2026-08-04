@@ -42,18 +42,11 @@ struct Timer
 
 int main(int argc, char* argv[])
 {
-
-	std::vector<float> pixels(GlobalVariables::chunkSize * GlobalVariables::chunkSize);
-
-
-
 	const int fps = 60;
 	const double timeBetweenFrames = 1.0 / fps;
 	static Timer system_timer;
 	double accumulated_seconds{ 0.0 };
 	int i{ 0 };
-
-	WorldManager& physicsWorld = WorldManager::GetInstance();
 	Game game;
 	game.init();
 
