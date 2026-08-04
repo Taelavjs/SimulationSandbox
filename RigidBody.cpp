@@ -59,7 +59,8 @@ RigidBody::RigidBody(
 }
 
 
-void RigidBody::draw(SDL_Renderer* renderer, Vector2D<float>& playerOffset) {
+void RigidBody::draw(SDL_Renderer* renderer)
+{
 	if (texture == nullptr) {
 		texture = SDL_CreateTexture(
 			renderer,
@@ -68,39 +69,45 @@ void RigidBody::draw(SDL_Renderer* renderer, Vector2D<float>& playerOffset) {
 			size.x * GlobalVariables::rendererScale,
 			size.y * GlobalVariables::rendererScale
 		);
+
 		SDL_Texture* originalTarget = SDL_GetRenderTarget(renderer);
+
 		SDL_SetRenderTarget(renderer, texture);
 		SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
 		SDL_RenderClear(renderer);
+
 		SDL_SetRenderTarget(renderer, originalTarget);
-		SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
 	}
 
 	b2Vec2 position = b2Body_GetPosition(bodyId);
-	auto rotation = b2Body_GetRotation(bodyId);
+	b2Rot rotation = b2Body_GetRotation(bodyId);
 
-	float halfWidth = size.x * 0.5f;
-	float halfHeight = size.y * 0.5f;
 
-	float worldX = position.x - halfWidth;
-	float worldY = position.y - halfHeight;
+	// World coordinates (top left)
+	SDL_Rect worldRect;
 
-	SDL_Rect destRect;
-	destRect.x = worldX * GlobalVariables::rendererScale;
-	destRect.y = worldY * GlobalVariables::rendererScale;
-	destRect.w = size.x * GlobalVariables::rendererScale;
-	destRect.h = size.y * GlobalVariables::rendererScale;
+	worldRect.x = static_cast<int>(position.x - size.x * 0.5f);
+	worldRect.y = static_cast<int>(position.y - size.y * 0.5f);
+	worldRect.w = static_cast<int>(size.x);
+	worldRect.h = static_cast<int>(size.y);
 
-	destRect.x -= (Camera::getCamPosition().x * GlobalVariables::rendererScale) - ((Camera::getCamSize().x) / 2);
-	destRect.y -= (Camera::getCamPosition().y * GlobalVariables::rendererScale) - ((Camera::getCamSize().y) / 2);
+
+	// Convert world -> screen
+	SDL_Rect destRect = Camera::getInstance().WorldToScreen(worldRect);
+
 
 	double angle = atan2(rotation.s, rotation.c) * (180.0 / M_PI);
-	SDL_Point center = { destRect.w / 2, destRect.h / 2 };
+
+	SDL_Point center = {
+		destRect.w / 2,
+		destRect.h / 2
+	};
+
 
 	SDL_RenderCopyEx(
 		renderer,
 		texture,
-		NULL,
+		nullptr,
 		&destRect,
 		angle,
 		&center,

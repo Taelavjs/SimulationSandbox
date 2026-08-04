@@ -155,61 +155,84 @@ Uint8 rand_g = getRandomColorComponent(gen);
 Uint8 rand_b = getRandomColorComponent(gen);
 using Polyline = std::vector<Vector2D<float>>;
 
-// Generates b2 Rigid body to interact with b2 objects, and displays its debug render
-void Chunk::drawSimplifiedPolygonsTexture() {
-
-
+void Chunk::drawSimplifiedPolygonsTexture()
+{
 	SDL_Renderer* renderer = Rendering::getRenderer();
-	if (linesTexture == nullptr) {
+	if (linesTexture == nullptr)
+	{
 		CreateBaseTextures(renderer);
 		SDL_SetTextureBlendMode(linesTexture, SDL_BLENDMODE_BLEND);
 	}
-
-
-	SDL_Texture* originalTarget = SDL_GetRenderTarget(renderer);
-	Uint8 r{}, g{}, b{}, a{};
-	SDL_GetRenderDrawColor(renderer, &r, &g, &b, &a);
-
+	SDL_Texture* previousTarget = SDL_GetRenderTarget(renderer);
 	SDL_SetRenderTarget(renderer, linesTexture);
 
 
-	SDL_SetRenderDrawColor(renderer, 0, 0, 0, 5);
-	b2BodyDef groundBodyDef = b2DefaultBodyDef();
-	groundBodyDef.position = { (float)globalCoords.x * GlobalVariables::chunkSize , (float)globalCoords.y * GlobalVariables::chunkSize };
-	if (!b2Body_IsValid(chunkBodyId)) {
-		chunkBodyId = b2CreateBody(WorldManager::GetInstance().GetWorldId(), &groundBodyDef);
-		SDL_RenderClear(renderer);
+	// Clear previous frame
+	SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
+	SDL_RenderClear(renderer);
+	SDL_SetRenderDrawColor(renderer, 255, 255, 0, 40);
+	for (size_t i = 0; i + 2 < tris.size(); i += 3)
+	{
+		const Vector2d& a = tris[i];
+		const Vector2d& b = tris[i + 1];
+		const Vector2d& c = tris[i + 2];
+		SDL_RenderDrawLineF(
+			renderer,
+			a.GetX(),
+			a.GetY(),
+			b.GetX(),
+			b.GetY()
+		);
+
+		SDL_RenderDrawLineF(
+			renderer,
+			b.GetX(),
+			b.GetY(),
+			c.GetX(),
+			c.GetY()
+		);
+
+		SDL_RenderDrawLineF(
+			renderer,
+			c.GetX(),
+			c.GetY(),
+			a.GetX(),
+			a.GetY()
+		);
 	}
-	for (size_t i = 0; i < tris.size(); i += 3) {
-		if (i + 2 >= tris.size()) break;
-		const Vector2d& pA = tris[i];
-		const Vector2d& pB = tris[i + 1];
-		const Vector2d& pC = tris[i + 2];
 
-		//SDL_RenderDrawLineF(renderer, pA.GetX(), pA.GetY(), pB.GetX(), pB.GetY());
-		//SDL_RenderDrawLineF(renderer, pB.GetX(), pB.GetY(), pC.GetX(), pC.GetY());
-		//SDL_RenderDrawLineF(renderer, pC.GetX(), pC.GetY(), pA.GetX(), pA.GetY());
+	SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
+	for (size_t i = 0; i + 2 < tris.size(); i += 3)
+	{
+		const Vector2d& a = tris[i];
+		const Vector2d& b = tris[i + 1];
+		const Vector2d& c = tris[i + 2];
+		SDL_RenderDrawLineF(
+			renderer,
+			a.GetX(),
+			a.GetY(),
+			b.GetX(),
+			b.GetY()
+		);
+
+		SDL_RenderDrawLineF(
+			renderer,
+			b.GetX(),
+			b.GetY(),
+			c.GetX(),
+			c.GetY()
+		);
+
+		SDL_RenderDrawLineF(
+			renderer,
+			c.GetX(),
+			c.GetY(),
+			a.GetX(),
+			a.GetY()
+		);
 	}
-
-	for (size_t i = 0; i + 2 < tris.size(); i += 3) {
-		const Vector2d& pA = tris[i];
-		const Vector2d& pB = tris[i + 1];
-		const Vector2d& pC = tris[i + 2];
-		b2Vec2 points[3] = {
-			b2Vec2({pA.GetX(), pA.GetY()}),
-			b2Vec2({pB.GetX(), pB.GetY()}),
-			b2Vec2({pC.GetX(), pC.GetY()})
-		};
-		b2Hull hull = b2ComputeHull(points, 3);
-		b2Polygon roundedTriangle = b2MakePolygon(&hull, 0.04f);
-		b2ShapeDef groundShapeDef = b2DefaultShapeDef();
-
-		b2CreatePolygonShape(chunkBodyId, &groundShapeDef, &roundedTriangle);
-	}
-	SDL_SetRenderDrawColor(renderer, 255, 255, 0, 255);
-
-	SDL_SetRenderTarget(renderer, originalTarget);
-	SDL_SetRenderDrawColor(renderer, r, g, b, a);
+	SDL_SetRenderTarget(renderer, previousTarget);
+	SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
 }
 int Chunk::size() {
 	return GlobalVariables::chunkSize;
@@ -218,35 +241,121 @@ int Chunk::size() {
 /* Regernerate chunk rigid body to interact with Box2D objects
 * Should only be called when chunk content has been updated
 */
-void Chunk::updateb2ChunkRb() {
-	if (!dirtyRec.getIsDirty()) return;
-	if (b2Body_IsValid(chunkBodyId)) {
+void Chunk::updateb2ChunkRb()
+{
+	if (!dirtyRec.getIsDirty())
+		return;
+
+	// Remove previous collision geometry
+	if (b2Body_IsValid(chunkBodyId))
+	{
 		b2DestroyBody(chunkBodyId);
 	}
+
 	tris.clear();
-	const Vector2D<int> currentCoords = globalCoords;
-	std::vector<std::pair<Vector2D<float>, Vector2D<float>>> segments = MarchingSquares::run(*this);
-	std::unordered_map<Vector2D<float>, std::vector<Vector2D<float>>> adjacency;
-	for (auto& [p1, p2] : segments) {
-		adjacency[p1].push_back(p2);
-		adjacency[p2].push_back(p1);
+
+	auto segments = MarchingSquares::run(*this);
+
+	if (segments.empty())
+	{
+		dirtyRec.reset();
+		return;
 	}
 
-	auto connectedLineGroups = Douglas::SegmentingLines(adjacency);
-	for (const auto& group : connectedLineGroups) {
-		if (group.size() < 3) continue;
-		std::vector<Vector2D<float>> simplified = Douglas::DouglasPeucker(group, 1.2f);
-		if (group.front() == group.back() && simplified.front() != simplified.back()) {
+	std::unordered_map<Vector2D<float>, std::vector<Vector2D<float>>> adjacency;
+	adjacency.reserve(segments.size());
+
+	for (const auto& segment : segments)
+	{
+		adjacency[segment.first].push_back(segment.second);
+		adjacency[segment.second].push_back(segment.first);
+	}
+
+
+	auto connectedGroups = Douglas::SegmentingLines(adjacency);
+
+
+	for (const auto& group : connectedGroups)
+	{
+		if (group.size() < 3)
+			continue;
+
+		auto simplified = Douglas::DouglasPeucker(group, 1.2f);
+		if (simplified.size() < 3)
+			continue;
+		if (simplified.front() != simplified.back())
+		{
 			simplified.push_back(simplified.front());
 		}
-		if (simplified.size() < 3) continue;
-		Vector2dVector a;
-		for (const auto& val : simplified) {
-			a.push_back(Vector2d(val.x, val.y));
+
+		Vector2dVector polygon;
+		polygon.reserve(simplified.size());
+		for (const auto& point : simplified)
+		{
+			polygon.emplace_back(point.x, point.y);
 		}
-		Triangulate::Process(a, tris);
+
+		Triangulate::Process(polygon, tris);
 	}
+
+
+	if (tris.empty())
+	{
+		dirtyRec.reset();
+		return;
+	}
+
+
+	// Create new Box2D body
+	b2BodyDef bodyDef = b2DefaultBodyDef();
+
+	bodyDef.position =
+	{
+		static_cast<float>(globalCoords.x * GlobalVariables::chunkSize),
+		static_cast<float>(globalCoords.y * GlobalVariables::chunkSize)
+	};
+
+
+	chunkBodyId =
+		b2CreateBody(
+			WorldManager::GetInstance().GetWorldId(),
+			&bodyDef
+		);
+
+
+
+	b2ShapeDef shapeDef = b2DefaultShapeDef();
+
+
+	for (size_t i = 0; i + 2 < tris.size(); i += 3)
+	{
+		b2Vec2 points[3]
+		{
+			{tris[i].GetX(),     tris[i].GetY()},
+			{tris[i + 1].GetX(),   tris[i + 1].GetY()},
+			{tris[i + 2].GetX(),   tris[i + 2].GetY()}
+		};
+
+
+		b2Hull hull = b2ComputeHull(points, 3);
+
+		if (hull.count < 3)
+			continue;
+
+
+		b2Polygon polygon =
+			b2MakePolygon(&hull, 0.05f);
+
+
+		b2CreatePolygonShape(
+			chunkBodyId,
+			&shapeDef,
+			&polygon
+		);
+	}
+
 	drawSimplifiedPolygonsTexture();
+	dirtyRec.reset();
 }
 
 

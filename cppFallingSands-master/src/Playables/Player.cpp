@@ -137,13 +137,13 @@ void Player::checkAreaCollision() {
 		}
 
 		if (leftCeiling.hit && rightCeiling.hit) {
-			positionPlayerCenter.y = std::min(leftCeiling.point.y, rightCeiling.point.y) + positionRectTopLeft.h;
+			positionPlayerCenter.y = std::min(leftCeiling.point.y, rightCeiling.point.y) + positionRectTopLeft.h / 2.f;
 		}
 		else if (leftCeiling.hit) {
-			positionPlayerCenter.y = leftCeiling.point.y + positionRectTopLeft.h;
+			positionPlayerCenter.y = leftCeiling.point.y + positionRectTopLeft.h / 2.f;
 		}
 		else {
-			positionPlayerCenter.y = rightCeiling.point.y + positionRectTopLeft.h;
+			positionPlayerCenter.y = rightCeiling.point.y + positionRectTopLeft.h / 2.f;
 		}
 	}
 
@@ -151,7 +151,6 @@ void Player::checkAreaCollision() {
 		JumpHandling();
 		playerCollision.setLeftFootEnabled(false);
 		playerCollision.setRightFootEnabled(false);
-		std::cout << "Jumped" << '\n';
 	}
 	else {
 		playerCollision.setLeftFootEnabled(true);
@@ -177,7 +176,7 @@ void Player::checkAreaCollision() {
 			movementHandler.setYVelocity(0.0f);
 
 			positionPlayerCenter.y =
-				groundY - positionRectTopLeft.h / 2.0f;
+				groundY - positionRectTopLeft.h / 3.0f;
 		}
 		else
 		{

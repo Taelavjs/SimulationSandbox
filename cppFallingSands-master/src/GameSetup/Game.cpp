@@ -284,7 +284,7 @@ double Game::randomnumber()
 
 void Game::renderRigidBodies(Vector2D<float> playerOffset) {
 	for (const auto& ptr : rigidBodies) {
-		ptr->draw(Rendering::getRenderer(), playerOffset);
+		ptr->draw(Rendering::getRenderer());
 	}
 }
 

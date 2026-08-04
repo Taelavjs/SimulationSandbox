@@ -24,7 +24,7 @@ public:
 		b2Vec2 positionSecond = { 0.f, 0.f }
 	);
 
-	void draw(SDL_Renderer* renderer, Vector2D<float>& playerOffset);
+	void draw(SDL_Renderer* renderer);
 	b2BodyId getBodyId() { return bodyId; };
 private:
 	b2BodyId bodyId;

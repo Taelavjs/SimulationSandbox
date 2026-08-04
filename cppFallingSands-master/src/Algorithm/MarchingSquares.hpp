@@ -60,67 +60,69 @@ struct MarchingSquares {
 	}
 
 	static std::vector<std::pair<Vector2D<float>, Vector2D<float>>> run(
-		Chunk& chunk) {
-
+		Chunk& chunk)
+	{
+		const int size = GlobalVariables::chunkSize;
 		std::vector<std::pair<Vector2D<float>, Vector2D<float>>> lines;
-		const int chunkSize = GlobalVariables::chunkSize;
 
-		// Lambda to get the state of a pixel: 1 if solid (immoveable), 0 otherwise.
-		// Crucially, it returns 0 for coordinates outside the chunk,
-		// which correctly creates the outer boundary.
-		auto get_state = [&](int row, int col) -> int {
-			if (row < 0 || row >= chunkSize || col < 0 || col >= chunkSize) {
-				return 0;
-			}
-			const Pixel* pixel = chunk[row][col];
-			return (pixel && !pixel->type->isMoveable) ? 1 : 0;
+		lines.reserve(size * size);
+		auto solid = [&](int row, int col)
+			{
+				if (row < 0 || row >= size ||
+					col < 0 || col >= size)
+				{
+					return false;
+				}
+
+				Pixel* pixel = chunk[row][col];
+				return pixel &&
+					!pixel->type->isMoveable;
 			};
 
-		// Iterate over every pixel in the chunk to check its state.
-		for (int i = 0; i < chunkSize; i++) {
-			for (int j = 0; j < chunkSize; j++) {
-				// If the current pixel is empty, it can't contribute an edge.
-				if (get_state(i, j) == 0) {
+		for (int row = 0; row < size; row++)
+		{
+			for (int col = 0; col < size; col++)
+			{
+
+				if (!solid(row, col))
 					continue;
+				const float x = static_cast<float>(col);
+				const float y = static_cast<float>(row);
+
+				// Top
+				if (!solid(row - 1, col))
+				{
+					lines.emplace_back(
+						Vector2D<float>(x, y),
+						Vector2D<float>(x + 1, y)
+					);
 				}
 
-				// The current pixel is solid. Check its neighbors.
-				// If a neighbor is empty, draw the edge between them.
-
-				// Check neighbor above
-				if (get_state(i - 1, j) == 0) {
-					// Add top edge
-					lines.push_back({
-						{ static_cast<float>(j),     static_cast<float>(i) },
-						{ static_cast<float>(j + 1), static_cast<float>(i) }
-						});
+				// Bottom
+				if (!solid(row + 1, col))
+				{
+					lines.emplace_back(
+						Vector2D<float>(x, y + 1),
+						Vector2D<float>(x + 1, y + 1)
+					);
 				}
 
-				// Check neighbor below
-				if (get_state(i + 1, j) == 0) {
-					// Add bottom edge
-					lines.push_back({
-						{ static_cast<float>(j),     static_cast<float>(i + 1) },
-						{ static_cast<float>(j + 1), static_cast<float>(i + 1) }
-						});
+				// Left
+				if (!solid(row, col - 1))
+				{
+					lines.emplace_back(
+						Vector2D<float>(x, y),
+						Vector2D<float>(x, y + 1)
+					);
 				}
 
-				// Check neighbor to the left
-				if (get_state(i, j - 1) == 0) {
-					// Add left edge
-					lines.push_back({
-						{ static_cast<float>(j), static_cast<float>(i) },
-						{ static_cast<float>(j), static_cast<float>(i + 1) }
-						});
-				}
-
-				// Check neighbor to the right
-				if (get_state(i, j + 1) == 0) {
-					// Add right edge
-					lines.push_back({
-						{ static_cast<float>(j + 1), static_cast<float>(i) },
-						{ static_cast<float>(j + 1), static_cast<float>(i + 1) }
-						});
+				// Right
+				if (!solid(row, col + 1))
+				{
+					lines.emplace_back(
+						Vector2D<float>(x + 1, y),
+						Vector2D<float>(x + 1, y + 1)
+					);
 				}
 			}
 		}
