@@ -103,28 +103,19 @@ void TerrainGenerator::generateCorridors(std::vector<float> noise, Vector2D<int>
 	}
 }
 
-void TerrainGenerator::generateBlock(std::unordered_map<Vector2D<int>, Chunk>& worldVecStore) {
-	for (int i = 0; i < GlobalVariables::worldChunkWidth; i++) {
-		for (int j = 0; j < GlobalVariables::worldChunkWidth; j++) {
-			Pixel* vec[GlobalVariables::chunkSize][GlobalVariables::chunkSize] = { nullptr };
-
-			worldVecStore.emplace(std::piecewise_construct,
-				std::forward_as_tuple(i, j),
-				std::forward_as_tuple(Vector2D(i, j)));
-		}
-	}
-
-	std::vector<float> terrainMap = ProceduralTerrainGen::createTerrain(GlobalVariables::chunkSize / GlobalVariables::noiseScalingFactor * GlobalVariables::worldChunkWidth, GlobalVariables::worldChunkWidth / GlobalVariables::noiseScalingFactor * GlobalVariables::chunkSize);
-	std::vector<float> noiseMap = ProceduralTerrainGen::createNoise(GlobalVariables::chunkSize / GlobalVariables::noiseScalingFactor * GlobalVariables::worldChunkWidth, GlobalVariables::worldChunkWidth / GlobalVariables::noiseScalingFactor * GlobalVariables::chunkSize);
-
-	for (auto& mapEntry : worldVecStore) {
-		std::vector<std::vector<Vector2D<float>>> simplifiedPolyLines;
-		Chunk& currentChunk = mapEntry.second;
-		pixelsToBlocks(noiseMap, mapEntry.first, currentChunk);
-		currentChunk.updateb2ChunkRb();
-	}
+std::vector<float> TerrainGenerator::generateTerrainMap() {
+	return ProceduralTerrainGen::createTerrain(GlobalVariables::chunkSize / GlobalVariables::noiseScalingFactor * GlobalVariables::worldChunkWidth, GlobalVariables::worldChunkWidth / GlobalVariables::noiseScalingFactor * GlobalVariables::chunkSize);
 }
 
+std::vector<float> TerrainGenerator::generateNoiseMap() {
+	return ProceduralTerrainGen::createNoise(GlobalVariables::chunkSize / GlobalVariables::noiseScalingFactor * GlobalVariables::worldChunkWidth, GlobalVariables::worldChunkWidth / GlobalVariables::noiseScalingFactor * GlobalVariables::chunkSize);
+}
 
+void TerrainGenerator::GenerateChunkFromNoise(std::vector<float> terrainMap, std::vector<float> noiseMap, Chunk& emptyChunk, Vector2D<int> coord) {
+	std::vector<std::vector<Vector2D<float>>> simplifiedPolyLines;
+	Chunk& currentChunk = emptyChunk;
+	pixelsToBlocks(noiseMap, coord, currentChunk);
+	currentChunk.updateb2ChunkRb();
+}
 
 Pixel* TerrainGenerator::getSmokePtr() { return smoke->clone(); };

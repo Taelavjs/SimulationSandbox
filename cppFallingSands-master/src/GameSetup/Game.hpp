@@ -75,6 +75,12 @@ private:
 	ThreadPool threadPool;
 	std::vector<std::unique_ptr<RigidBody>> rigidBodies;
 	std::vector<std::unique_ptr<DynamicObject>> worldDynamicObjs; // NEW
+
+	std::vector<float> terrainMapWorld;
+	std::vector<float> noiseMapWorld;
+
+	std::vector<Vector2D<int>> liveChunks;
+
 };
 
 #endif // GAME_HPP
