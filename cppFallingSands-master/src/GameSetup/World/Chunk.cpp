@@ -1,16 +1,29 @@
-#include "Chunk.hpp"
-#include "WorldGeneration.hpp"
+#include "../../../../WorldManager.hpp"
+#include "../../Algorithm/Douglas.hpp"
+#include "../../Algorithm/MarchingSquares.hpp"
 #include "../../Elements/BaseElements/Pixel.hpp"
 #include "../../Utility/GlobalVariables.hpp"
-#include <random>
-#include <chrono>
-#include <box2d/types.h>
-#include <box2d/box2d.h>
-#include <set>
-#include "../../../../WorldManager.hpp"
-#include "../../Algorithm/MarchingSquares.hpp"
-#include "../../Algorithm/Douglas.hpp"
 #include "../Rendering.hpp"
+#include "..\..\..\..\SubChunkBoundingBox.hpp"
+#include "..\..\..\..\triangulate.h"
+#include "..\..\Utility\Velocity.hpp"
+#include "Chunk.hpp"
+#include <box2d/box2d.h>
+#include <box2d/types.h>
+#include <box2d\collision.h>
+#include <box2d\math_functions.h>
+#include <chrono>
+#include <cstdint>
+#include <random>
+#include <SDL_blendmode.h>
+#include <SDL_pixels.h>
+#include <SDL_rect.h>
+#include <SDL_render.h>
+#include <SDL_stdinc.h>
+#include <stack>
+#include <unordered_map>
+#include <utility>
+#include <vector>
 
 // Instantion and deletion
 // Create chunk at global chunk position
@@ -103,7 +116,6 @@ void Chunk::RenderDirtyRectToTexture(const SDL_Rect& playerRect) {
 
 		SDL_SetRenderTarget(renderer, originalTarget);
 		SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
-
 	}
 }
 
@@ -114,7 +126,6 @@ void Chunk::resetPixels(const uint32_t& blackColor) {
 
 void Chunk::SDLRenderFunctions(const SDL_Rect& playerRect) {
 	Rendering::drawChunks(texture, linesTexture, globalCoords, playerRect);
-
 }
 
 // Debug render function to show output of terrain simplification
@@ -131,17 +142,16 @@ void Chunk::createLinesTexture(std::stack<std::pair<Vector2D<float>, Vector2D<fl
 	while (!lines.empty()) {
 		std::pair<Vector2D<float>, Vector2D<float>> line = lines.top();
 		SDL_RenderDrawLineF(renderer,
-			line.first.x,
-			line.first.y,
-			line.second.x,
-			line.second.y);
+							line.first.x,
+							line.first.y,
+							line.second.x,
+							line.second.y);
 		lines.pop();
 	}
 	SDL_RenderPresent(renderer);
 
 	SDL_SetRenderTarget(renderer, NULL);
 	SDL_SetRenderDrawColor(renderer, 0, 0, 0, a);
-
 }
 Uint8 getRandomColorComponent(std::mt19937& gen) {
 	std::uniform_int_distribution<> distrib(0, 255);
@@ -165,7 +175,6 @@ void Chunk::drawSimplifiedPolygonsTexture()
 	}
 	SDL_Texture* previousTarget = SDL_GetRenderTarget(renderer);
 	SDL_SetRenderTarget(renderer, linesTexture);
-
 
 	// Clear previous frame
 	SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
@@ -271,9 +280,7 @@ void Chunk::updateb2ChunkRb()
 		adjacency[segment.second].push_back(segment.first);
 	}
 
-
 	auto connectedGroups = Douglas::SegmentingLines(adjacency);
-
 
 	for (const auto& group : connectedGroups)
 	{
@@ -298,13 +305,11 @@ void Chunk::updateb2ChunkRb()
 		Triangulate::Process(polygon, tris);
 	}
 
-
 	if (tris.empty())
 	{
 		dirtyRec.reset();
 		return;
 	}
-
 
 	// Create new Box2D body
 	b2BodyDef bodyDef = b2DefaultBodyDef();
@@ -315,17 +320,13 @@ void Chunk::updateb2ChunkRb()
 		static_cast<float>(globalCoords.y * GlobalVariables::chunkSize)
 	};
 
-
 	chunkBodyId =
 		b2CreateBody(
 			WorldManager::GetInstance().GetWorldId(),
 			&bodyDef
 		);
 
-
-
 	b2ShapeDef shapeDef = b2DefaultShapeDef();
-
 
 	for (size_t i = 0; i + 2 < tris.size(); i += 3)
 	{
@@ -336,16 +337,13 @@ void Chunk::updateb2ChunkRb()
 			{tris[i + 2].GetX(),   tris[i + 2].GetY()}
 		};
 
-
 		b2Hull hull = b2ComputeHull(points, 3);
 
 		if (hull.count < 3)
 			continue;
 
-
 		b2Polygon polygon =
 			b2MakePolygon(&hull, 0.05f);
-
 
 		b2CreatePolygonShape(
 			chunkBodyId,
@@ -358,9 +356,15 @@ void Chunk::updateb2ChunkRb()
 	dirtyRec.reset();
 }
 
-
-Pixel** Chunk::operator[](int x) { return vec[x]; }
-chunkBoundingBox& Chunk::getDirtyRect() { return dirtyRec; };
-SDL_Texture* Chunk::getTexture() { return texture; };
-uint32_t* Chunk::getPixels() { return pixels; };
-
+Pixel** Chunk::operator[](int x) {
+	return vec[x];
+}
+chunkBoundingBox& Chunk::getDirtyRect() {
+	return dirtyRec;
+};
+SDL_Texture* Chunk::getTexture() {
+	return texture;
+};
+uint32_t* Chunk::getPixels() {
+	return pixels;
+};

@@ -35,7 +35,6 @@ Game::Game()
 	terrainGenerator(sand, water, rock, smoke, napalm, oil),
 	worldGeneration(),
 	prevPosition(0, 0) {
-
 	// Initializing keyboard state
 	SDL_GetKeyboardState(&numKeys);
 	prevKeys = new Uint8[numKeys];
@@ -48,7 +47,6 @@ Game::Game()
 
 Game::~Game()
 {
-
 }
 
 void Game::init()
@@ -64,7 +62,6 @@ void Game::init()
 	noiseMapWorld = terrainGenerator.generateNoiseMap();
 	terrainGenerator.markChunksLive({ 0, 0 }, { 0, 0 });
 	terrainGenerator.instantiateChunks({ 0, 0 }, worldGeneration, terrainMapWorld, noiseMapWorld);
-
 }
 
 // Handles player input
@@ -125,7 +122,6 @@ void Game::handleEvents()
 				1.f
 			);
 			rigidBodies.push_back(std::move(res));
-
 		}
 
 		for (int i = 0; i < numKeys; ++i) {
@@ -201,7 +197,7 @@ void Game::worker(const Vector2D<int>& globalChunk, const Vector2D<float>& playe
 
 // Sets up multithreading to work on disconnected chunks, in set regions
 void Game::MultiThreadWorker(const int startIndex, const int startYIndex,
-	const Vector2D<float>& playerCoords) {
+							 const Vector2D<float>& playerCoords) {
 	for (int y = startYIndex; y < GlobalVariables::worldChunkWidth; y += 2)
 	{
 		for (int x = startIndex; x < GlobalVariables::worldChunkWidth; x += 2)
@@ -214,15 +210,14 @@ void Game::MultiThreadWorker(const int startIndex, const int startYIndex,
 			auto& box = worldGeneration.getChunk(chunkPos).getDirtyRect();
 
 			threadPool.enqueue([this, chunkPos, &box, playerCoords]()
-				{
-					worker(chunkPos, playerCoords, box);
-				});
+							   {
+								   worker(chunkPos, playerCoords, box);
+							   });
 		}
 	}
 
 	threadPool.wait_for_all_tasks();
 }
-
 
 void Game::update() {
 	Vector2D dimensions = player->getDimensions();
@@ -234,7 +229,6 @@ void Game::update() {
 		terrainGenerator.instantiateChunks(currChunk, worldGeneration, terrainMapWorld, noiseMapWorld);
 		prevPosition = currChunk;
 	}
-
 
 	MultiThreadWorker(0, 0, playerCoords);
 	MultiThreadWorker(1, 0, playerCoords);

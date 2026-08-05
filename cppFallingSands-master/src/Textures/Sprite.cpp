@@ -21,7 +21,6 @@ Sprite::Sprite()
 
 	for (int y = 0; y < rows; ++y) {
 		for (int x = 0; x < cols; ++x) {
-
 			SDL_Rect srcRect = { x * width, y * height, width, height };
 			rectSheet[y][x] = srcRect;
 		}
@@ -59,7 +58,6 @@ Sprite::~Sprite() {
 	SDL_DestroyTexture(texture);
 	SDL_FreeSurface(surface);
 }
-
 
 // SDL_Rect* Sprite::blinkCycle(){
 //     if(rowTwoCounter >= 2) {

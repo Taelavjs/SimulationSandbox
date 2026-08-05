@@ -10,7 +10,6 @@ PlayerRayCasts::PlayerRayCasts(
 	PlayerAnchor centerTorso
 ) : leftTorsoAnchor(leftTorso), rightTorsoAnchor(rightTorso), centerAnchor(centerTorso)
 {
-
 };
 RayCastContext PlayerRayCasts::findLeftFootContext() {
 	return leftTorsoAnchor.f.castRayPositive(
@@ -59,23 +58,18 @@ bool PlayerRayCasts::isLeftCeilingEnabled() {
 };
 bool PlayerRayCasts::isRightCeilingEnabled() {
 	return rightTorsoAnchor.f.getNegativeEnabled();
-
 };
 bool PlayerRayCasts::isLeftFootEnabled() {
 	return leftTorsoAnchor.f.getPositiveEnabled();
-
 };
 bool PlayerRayCasts::isRightFootEnabled() {
 	return rightTorsoAnchor.f.getPositiveEnabled();
-
 };
 bool PlayerRayCasts::isLeftWallEnabled() {
 	return centerAnchor.f.getNegativeEnabled();
-
 };
 bool PlayerRayCasts::isRightWallEnabled() {
 	return centerAnchor.f.getPositiveEnabled();
-
 };
 
 void PlayerRayCasts::setLeftCeilingEnabled(const bool& value) {

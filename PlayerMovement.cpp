@@ -2,8 +2,8 @@
 #include <utility>
 
 PlayerMovement::PlayerMovement(float xMax, float xAcceleration, float desiredVelocity, float yMax,
-	float transitionSpeed, float gravity, float initJumpVelocity, float jumpHeight, float jumpDelay, float timeToApex,
-	float weight)
+							   float transitionSpeed, float gravity, float initJumpVelocity, float jumpHeight, float jumpDelay, float timeToApex,
+							   float weight)
 	: xVelocity(0.0f),
 	xVelocityMax(xMax),
 	xAcceleration(xAcceleration),
@@ -27,8 +27,12 @@ void PlayerMovement::setXVelocity(float val) {
 void PlayerMovement::setYVelocity(float val) {
 	yVelocity = val;
 };
-float PlayerMovement::getXVelocity() { return xVelocity; };
-float PlayerMovement::getYVelocity() { return yVelocity; };
+float PlayerMovement::getXVelocity() {
+	return xVelocity;
+};
+float PlayerMovement::getYVelocity() {
+	return yVelocity;
+};
 
 void PlayerMovement::moveXDirection(const float direction, const float& deltaTime) {
 	float alpha = deltaTime * transitionSpeed;
@@ -50,4 +54,3 @@ void PlayerMovement::gravityTick(float deltaTIme) {
 void PlayerMovement::jump() {
 	yVelocity = -initJumpVelocity;
 }
-

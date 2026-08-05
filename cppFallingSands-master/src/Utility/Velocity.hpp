@@ -30,7 +30,6 @@ struct Vector2D {
 	bool operator!=(const Vector2D<T>& other) const {
 		return  !((x == other.x) && (y == other.y));
 	}
-
 };
 namespace std {
 	template<typename T>
@@ -69,7 +68,6 @@ private:
 	const float maxXVelocity{ 6.5f };
 
 	bool isGrounded{ false };
-
 };
 
 #endif /* VELOCITY */

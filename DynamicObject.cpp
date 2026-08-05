@@ -145,7 +145,6 @@ public:
 		);
 
 		SDL_RenderPresent(renderer);
-
 	}
 
 	void update() {
@@ -157,8 +156,6 @@ public:
 			Y = position.y;
 		}
 	}
-
-
 
 	b2BodyId bodyId;
 	std::string name;

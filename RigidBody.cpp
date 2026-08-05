@@ -27,37 +27,36 @@ RigidBody::RigidBody(
 	shapeDef.userData = this;
 
 	switch (shapeType) {
-	case ShapeType::Box: {
-		b2Polygon box = b2MakeBox(size.x * 0.5f, size.y * 0.5f); // full size -> half extents
-		b2CreatePolygonShape(bodyId, &shapeDef, &box);
-		break;
-	}
-	case ShapeType::Circle: {
-		b2Circle circle;
-		circle.center = position;
-		circle.radius = radius;
-		b2CreateCircleShape(bodyId, &shapeDef, &circle);
-		break;
-	}
-	case ShapeType::Capsule: {
-		b2Capsule capsule;
-		float halfHeight = size.y * 0.5f;
-		float segmentHalfLength = halfHeight - radius;
-		if (segmentHalfLength < 0.0f) {
-			segmentHalfLength = 0.0f;
+		case ShapeType::Box: {
+			b2Polygon box = b2MakeBox(size.x * 0.5f, size.y * 0.5f); // full size -> half extents
+			b2CreatePolygonShape(bodyId, &shapeDef, &box);
+			break;
 		}
-		capsule.center1 = { 1.0f, -segmentHalfLength };
-		capsule.center2 = { 1.0f,  segmentHalfLength };
-		capsule.radius = radius;
+		case ShapeType::Circle: {
+			b2Circle circle;
+			circle.center = position;
+			circle.radius = radius;
+			b2CreateCircleShape(bodyId, &shapeDef, &circle);
+			break;
+		}
+		case ShapeType::Capsule: {
+			b2Capsule capsule;
+			float halfHeight = size.y * 0.5f;
+			float segmentHalfLength = halfHeight - radius;
+			if (segmentHalfLength < 0.0f) {
+				segmentHalfLength = 0.0f;
+			}
+			capsule.center1 = { 1.0f, -segmentHalfLength };
+			capsule.center2 = { 1.0f,  segmentHalfLength };
+			capsule.radius = radius;
 
-		b2CreateCapsuleShape(bodyId, &shapeDef, &capsule);
-		break;
-	}
-	default:
-		break;
+			b2CreateCapsuleShape(bodyId, &shapeDef, &capsule);
+			break;
+		}
+		default:
+			break;
 	}
 }
-
 
 void RigidBody::draw(SDL_Renderer* renderer)
 {
@@ -82,7 +81,6 @@ void RigidBody::draw(SDL_Renderer* renderer)
 	b2Vec2 position = b2Body_GetPosition(bodyId);
 	b2Rot rotation = b2Body_GetRotation(bodyId);
 
-
 	// World coordinates (top left)
 	SDL_Rect worldRect;
 
@@ -91,10 +89,8 @@ void RigidBody::draw(SDL_Renderer* renderer)
 	worldRect.w = static_cast<int>(size.x);
 	worldRect.h = static_cast<int>(size.y);
 
-
 	// Convert world -> screen
 	SDL_Rect destRect = Camera::getInstance().WorldToScreen(worldRect);
-
 
 	double angle = atan2(rotation.s, rotation.c) * (180.0 / M_PI);
 
@@ -102,7 +98,6 @@ void RigidBody::draw(SDL_Renderer* renderer)
 		destRect.w / 2,
 		destRect.h / 2
 	};
-
 
 	SDL_RenderCopyEx(
 		renderer,

@@ -5,7 +5,8 @@
 SolidDynamic::SolidDynamic(const PixelType* type) : Moveable(type) {
 }
 
-SolidDynamic::~SolidDynamic() {}
+SolidDynamic::~SolidDynamic() {
+}
 
 void SolidDynamic::update(int row, int col, WorldGeneration& worldGeneration) {
 	setProcessed(true);
@@ -39,4 +40,3 @@ void SolidDynamic::update(int row, int col, WorldGeneration& worldGeneration) {
 bool SolidDynamic::checkMoveableMat(Pixel* space) {
 	return space->type->isMoveable && (space->type->isLiquid || space->type->isGas);
 }
-

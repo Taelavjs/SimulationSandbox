@@ -12,7 +12,8 @@ private:
 	std::condition_variable notEmpty;
 
 public:
-	MonitorBoundedBuffer(size_t cap) : capacity(cap) {}
+	MonitorBoundedBuffer(size_t cap) : capacity(cap) {
+	}
 
 	void produce(Chunk* item) {
 		std::unique_lock<std::mutex> lock(mtx);

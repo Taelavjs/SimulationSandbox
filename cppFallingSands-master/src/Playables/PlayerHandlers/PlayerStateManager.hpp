@@ -23,6 +23,5 @@ private:
 public:
 	playerStates getCurrentState();
 	void updatePlayerState(Vector2D<float> playerVelocity, bool isGrounded);
-
 };
 #endif /* PLAYERSTATEMANAGER */

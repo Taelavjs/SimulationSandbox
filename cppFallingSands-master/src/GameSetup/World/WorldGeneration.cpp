@@ -10,9 +10,9 @@
 #include "../../Algorithm/MarchingSquares.hpp"
 #include "../../Algorithm/Douglas.hpp"
 #include <map>
-#include <iomanip> 
+#include <iomanip>
 #include <iostream>
-#include <math.h>   
+#include <math.h>
 #include <random>
 #include <box2d/box2d.h>
 #include "../../../../WorldManager.hpp"
@@ -20,19 +20,17 @@
 WorldGeneration::WorldGeneration()
 	: emptyChunk()
 {
-
-
+	worldVecStore.reserve(
+		GlobalVariables::worldChunkWidth *
+		GlobalVariables::worldChunkWidth
+	);
 }
-
-
 
 void WorldGeneration::cleanUp() {
 }
 
 void printVector(const std::vector<float>& vec) {
 }
-
-
 
 Chunk& WorldGeneration::getLocalVec() {
 	return worldVecStore[Vector2D(0, 0)];
@@ -57,7 +55,6 @@ Chunk& WorldGeneration::getChunk(const Vector2D<int>& chunkGlobalCoord) {
 	return worldVecStore[chunkGlobalCoord];
 }
 
-
 void WorldGeneration::forceUpdatePixelFromGlobal(const Vector2D<int>& position) {
 	Vector2D<int> chunkCoord(0, 0);
 	Vector2D<int> localCoord(0, 0);
@@ -72,7 +69,6 @@ void WorldGeneration::forceUpdatePixelFromGlobal(const Vector2D<int>& position) 
 		worldVecStore[chunkCoord].getDirtyRect().expand(localCoord.x, localCoord.y);
 	}
 }
-
 
 Pixel*& WorldGeneration::getPixelFromGlobal(const Vector2D<int>& position) {
 	Vector2D<int> chunkCoord(0, 0);
@@ -93,7 +89,6 @@ Pixel*& WorldGeneration::getPixelFromGlobal(const Vector2D<int>& position) {
 
 void WorldGeneration::clearPixelProcessed() {
 	for (auto& mapEntry : worldVecStore) {
-
 		Chunk& vec2D = mapEntry.second;
 		Vector2D<int> globalCoords = mapEntry.first;
 
@@ -103,7 +98,6 @@ void WorldGeneration::clearPixelProcessed() {
 				if (pix != nullptr) {
 					pix->setProcessed(false);
 				}
-
 			}
 		}
 	}
@@ -165,7 +159,6 @@ void WorldGeneration::swapTwoValues(Vector2D<int> pos1, Vector2D<int> pos2) {
 
 	std::swap(ch1[localCoord1.y][localCoord1.x], ch2[localCoord2.y][localCoord2.x]);
 
-
 	if ((localCoord1.x == 0 || localCoord1.x == GlobalVariables::chunkSize - 1 ||
 		localCoord1.y == 0 || localCoord1.y == GlobalVariables::chunkSize - 1)) {
 		if (localCoord1.x == 0)
@@ -199,4 +192,3 @@ void WorldGeneration::burntSmoke(const int row, const int col, Pixel* smokePtr) 
 	pixelRef = smokePtr;
 	pixelRef->setProcessed(true);
 }
-

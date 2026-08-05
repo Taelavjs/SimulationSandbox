@@ -64,7 +64,6 @@ private:
 	SDL_Rect leftDirection;
 	SDL_Rect rightDirection;
 
-
 	PlayerRayCasts playerCollision;
 	void checkAreaCollision();
 	void updatePlayerPositionWithVelocity();

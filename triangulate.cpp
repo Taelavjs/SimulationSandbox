@@ -1,5 +1,3 @@
-
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -11,7 +9,6 @@ static const float EPSILON = 0.0000000001f;
 
 float Triangulate::Area(const Vector2dVector& contour)
 {
-
 	int n = contour.size();
 
 	float A = 0.0f;
@@ -28,9 +25,9 @@ float Triangulate::Area(const Vector2dVector& contour)
   defined by A, B, C.
 */
 bool Triangulate::InsideTriangle(float Ax, float Ay,
-	float Bx, float By,
-	float Cx, float Cy,
-	float Px, float Py)
+								 float Bx, float By,
+								 float Cx, float Cy,
+								 float Px, float Py)
 
 {
 	float ax, ay, bx, by, cx, cy, apx, apy, bpx, bpy, cpx, cpy;
@@ -79,12 +76,10 @@ bool Triangulate::Snip(const Vector2dVector& contour, int u, int v, int w, int n
 
 bool Triangulate::Process(const Vector2dVector& contour, Vector2dVector& result)
 {
-
 	int n = contour.size();
 	if (n < 3) return false;
 
 	int* V = new int[n];
-
 
 	if (0.0f < Area(contour))
 		for (int v = 0; v < n; v++) V[v] = v;
@@ -132,10 +127,7 @@ bool Triangulate::Process(const Vector2dVector& contour, Vector2dVector& result)
 		}
 	}
 
-
-
 	delete V;
 
 	return true;
 }
-

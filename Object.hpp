@@ -6,8 +6,6 @@ class Object {
 public:
 	int X{}, Y{}, W{}, H{};
 	b2Rot rotation;
-
 };
-
 
 #endif

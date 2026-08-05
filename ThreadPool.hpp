@@ -26,7 +26,7 @@ public:
 						unique_lock<mutex> lock(queue_mutex_);
 						cv_.wait(lock, [this] {
 							return !tasks_.empty() || stop_;
-							});
+								 });
 						if (stop_ && tasks_.empty()) {
 							return;
 						}
@@ -43,7 +43,7 @@ public:
 					}
 					task_cv_.notify_all();
 				}
-				});
+								  });
 		}
 	}
 
@@ -77,7 +77,7 @@ public:
 		unique_lock<mutex> lock(counter_mutex_);
 		task_cv_.wait(lock, [this] {
 			return task_counter_ == 0;
-			});
+					  });
 	}
 
 private:

@@ -10,7 +10,6 @@ WorldManager::WorldManager() : worldDef(b2DefaultWorldDef())
 	worldDef.enableSleep = false;
 	worldDef.gravity = { 0.0f, 200.0f };
 	worldId = b2CreateWorld(&worldDef);
-
 }
 
 WorldManager::~WorldManager() {

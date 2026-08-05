@@ -6,7 +6,8 @@
 #include <vector>
 
 // Constructor now takes a PixelType pointer
-Pixel::Pixel(const PixelType* type) : type(type) {}
+Pixel::Pixel(const PixelType* type) : type(type) {
+}
 
 // Redirecting getters to the PixelType object
 void Pixel::ignite() {

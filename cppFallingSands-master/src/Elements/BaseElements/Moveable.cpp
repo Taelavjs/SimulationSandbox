@@ -2,7 +2,8 @@
 #include <chrono>
 #include <random>
 
-Moveable::Moveable(const PixelType* type) : Pixel(type) {}
+Moveable::Moveable(const PixelType* type) : Pixel(type) {
+}
 
 float Moveable::randomNumber() {
 	static std::default_random_engine rng(static_cast<unsigned>(std::chrono::system_clock::now().time_since_epoch().count()));

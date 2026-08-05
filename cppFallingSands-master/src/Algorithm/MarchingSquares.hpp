@@ -34,25 +34,25 @@ struct MarchingSquares {
 					lines.push_back({
 						{ static_cast<float>(j),       static_cast<float>(i)     },
 						{ static_cast<float>(j + 1),   static_cast<float>(i)     }
-						});
+									});
 				}
 				if (get_state(i + 1, j) == 0) {
 					lines.push_back({
 						{ static_cast<float>(j),       static_cast<float>(i + 1) },
 						{ static_cast<float>(j + 1),   static_cast<float>(i + 1) }
-						});
+									});
 				}
 				if (get_state(i, j - 1) == 0) {
 					lines.push_back({
 						{ static_cast<float>(j),       static_cast<float>(i)     },
 						{ static_cast<float>(j),       static_cast<float>(i + 1) }
-						});
+									});
 				}
 				if (get_state(i, j + 1) == 0) {
 					lines.push_back({
 						{ static_cast<float>(j + 1),   static_cast<float>(i)     },
 						{ static_cast<float>(j + 1),   static_cast<float>(i + 1) }
-						});
+									});
 				}
 			}
 		}
@@ -83,7 +83,6 @@ struct MarchingSquares {
 		{
 			for (int col = 0; col < size; col++)
 			{
-
 				if (!solid(row, col))
 					continue;
 				const float x = static_cast<float>(col);

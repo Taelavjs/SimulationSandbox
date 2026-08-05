@@ -1,4 +1,3 @@
-
 #ifndef GLOBALVARIABLES
 
 #define GLOBALVARIABLES
@@ -6,7 +5,7 @@
 class GlobalVariables {
 public:
 	static const int fps;
-	const static inline int chunkSize{ 32 };
+	const static inline int chunkSize{ 16 };
 	static const int worldChunkWidth{ 64 };
 	static const int playerClippingSize{ 44 };
 	static const float rendererScale;

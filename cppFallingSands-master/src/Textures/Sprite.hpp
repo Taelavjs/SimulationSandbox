@@ -4,7 +4,6 @@
 #include "SDL_image.h"
 #include <vector>
 
-
 class Sprite {
 public:
 	Sprite();

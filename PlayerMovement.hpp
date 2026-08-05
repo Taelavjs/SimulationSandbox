@@ -4,7 +4,7 @@
 class PlayerMovement {
 public:
 	PlayerMovement(float xMax, float xAcceleration, float desiredVelocity, float yMax,
-		float transitionSpeed, float gravity, float initJumpVelocity, float jumpHeight, float jumpDelay, float timeToApex, float weight = 10.f);
+				   float transitionSpeed, float gravity, float initJumpVelocity, float jumpHeight, float jumpDelay, float timeToApex, float weight = 10.f);
 
 	void setXVelocity(float val);
 	void setYVelocity(float val);

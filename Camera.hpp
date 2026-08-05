@@ -1,8 +1,8 @@
 #include "cppFallingSands-master/src/Utility/Velocity.hpp"
 #include <SDL_rect.h>
 #include "cppFallingSands-master/src/Utility/GlobalVariables.hpp"
-#ifndef CAMERA 
-#define CAMERA 
+#ifndef CAMERA
+#define CAMERA
 
 class Camera {
 public:
@@ -12,8 +12,12 @@ public:
 	}
 
 	// Core Camera Getters/Setters
-	static Vector2D<float> getCamPosition() { return { x, y }; };
-	static Vector2D<int> getCamSize() { return { width, height }; };
+	static Vector2D<float> getCamPosition() {
+		return { x, y };
+	};
+	static Vector2D<int> getCamSize() {
+		return { width, height };
+	};
 	static void setCamSize(int w, int h) {
 		height = h;
 		width = w;
@@ -34,7 +38,8 @@ public:
 		};
 	}
 private:
-	Camera() {};
+	Camera() {
+	};
 
 	static float x; // Camera's center X world coordinate
 	static float y; // Camera's center Y world coordinate

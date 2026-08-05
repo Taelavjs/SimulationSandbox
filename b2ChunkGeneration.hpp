@@ -4,7 +4,6 @@
 class b2ChunkGeneration {
 	b2ChunkGeneration() = delete;
 	void Generate
-
 };
 
 #endif

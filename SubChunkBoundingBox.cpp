@@ -32,10 +32,18 @@ void chunkBoundingBox::reset() {
 	resetWorkingRect();
 }
 
-const int& chunkBoundingBox::getMinX() const { return minX; }
-const int& chunkBoundingBox::getMinY() const { return minY; }
-const int& chunkBoundingBox::getMaxX() const { return maxX; }
-const int& chunkBoundingBox::getMaxY() const { return maxY; }
+const int& chunkBoundingBox::getMinX() const {
+	return minX;
+}
+const int& chunkBoundingBox::getMinY() const {
+	return minY;
+}
+const int& chunkBoundingBox::getMaxX() const {
+	return maxX;
+}
+const int& chunkBoundingBox::getMaxY() const {
+	return maxY;
+}
 
 const int& chunkBoundingBox::getrMinY() const {
 	return rminY;
@@ -49,7 +57,9 @@ const int& chunkBoundingBox::getrMaxX() const {
 const int& chunkBoundingBox::getrMaxY() const {
 	return rmaxY;
 }
-const bool& chunkBoundingBox::getIsDirty() const { return isDirty; }
+const bool& chunkBoundingBox::getIsDirty() const {
+	return isDirty;
+}
 
 void chunkBoundingBox::resetWorkingRect() {
 	wminX = GlobalVariables::chunkSize;

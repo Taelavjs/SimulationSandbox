@@ -25,7 +25,9 @@ public:
 	);
 
 	void draw(SDL_Renderer* renderer);
-	b2BodyId getBodyId() { return bodyId; };
+	b2BodyId getBodyId() {
+		return bodyId;
+	};
 private:
 	b2BodyId bodyId;
 	b2Vec2 size;

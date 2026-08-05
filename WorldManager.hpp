@@ -1,6 +1,6 @@
 #ifndef WORLDMANAGER
 #define WORLDMANAGER
-#include <box2d/box2d.h> 
+#include <box2d/box2d.h>
 
 class WorldManager {
 private:

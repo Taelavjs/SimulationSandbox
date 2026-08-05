@@ -4,7 +4,6 @@
 #include <box2d/box2d.h>
 class DynamicRigidBody {
 public:
-
 };
 
 #endif

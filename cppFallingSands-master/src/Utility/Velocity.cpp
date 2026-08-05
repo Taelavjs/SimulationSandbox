@@ -6,7 +6,6 @@ Velocity::Velocity() :
 {
 }
 Velocity::~Velocity() {
-
 }
 Vector2D<float> Velocity::getVelocity() {
 	return velocity;
@@ -65,7 +64,4 @@ void Velocity::addForce(float vectorLength, float angle) {
 	float radianAngle = (float)angle * (M_PI / 180.0f);
 	velocity.x += std::cos(radianAngle) * vectorLength * GlobalVariables::getDeltaTime();
 	velocity.y += std::sin(radianAngle) * vectorLength * GlobalVariables::getDeltaTime();
-
 }
-
-

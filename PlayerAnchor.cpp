@@ -30,7 +30,6 @@ PlayerAnchor::Raycast::Raycast(b2Vec2 rayDirection)
 
 PlayerAnchor::Raycast::MyRayCastContext PlayerAnchor::Raycast::castRayPositive(
 	b2Vec2 startAnchor, b2WorldId myWorldId, b2QueryFilter viewFilter) {
-
 	b2Vec2 destination = { startAnchor.x + rayDirection.x, startAnchor.y + rayDirection.y };
 	b2Vec2 translation = b2Sub(destination, startAnchor);
 	MyRayCastContext context = {};
@@ -40,7 +39,6 @@ PlayerAnchor::Raycast::MyRayCastContext PlayerAnchor::Raycast::castRayPositive(
 
 PlayerAnchor::Raycast::MyRayCastContext PlayerAnchor::Raycast::castRayNegative(
 	b2Vec2 startAnchor, b2WorldId myWorldId, b2QueryFilter viewFilter) {
-
 	b2Vec2 destination = { startAnchor.x - rayDirection.x, startAnchor.y - rayDirection.y };
 	b2Vec2 translation = b2Sub(destination, startAnchor);
 	MyRayCastContext context = {};

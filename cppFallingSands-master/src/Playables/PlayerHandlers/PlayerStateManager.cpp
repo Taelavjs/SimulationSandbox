@@ -2,12 +2,10 @@
 
 PlayerStateManager::PlayerStateManager()
 {
-
 }
 
 PlayerStateManager::~PlayerStateManager()
 {
-
 }
 
 playerStates PlayerStateManager::getCurrentState()
@@ -18,24 +16,23 @@ playerStates PlayerStateManager::getCurrentState()
 void PlayerStateManager::updatePlayerState(Vector2D<float> playerVelocity, bool isGrounded)
 {
 	switch (currentState) {
-	case playerStates::Idle:
-		//std::cout << "Current State : " << "Idle" << "Velocity : " << playerVelocity.x << " " << playerVelocity.y << '\n';
-		idleStateChangeConditions(playerVelocity, isGrounded);
-		break;
-	case playerStates::Jumping:
-		//std::cout << "Current State : " << "Jumping" << "Velocity : " << playerVelocity.x << " " << playerVelocity.y << '\n';
-		jumpingStateChangeConditions(playerVelocity, isGrounded);
-		break;
-	case playerStates::Falling:
-		//std::cout << "Current State : " << "Falling" << "Velocity : " << playerVelocity.x << " " << playerVelocity.y << '\n';
-		fallingStateChangeConditions(playerVelocity, isGrounded);
-		break;
-	case playerStates::Running:
-		//std::cout << "Current State : " << "Running" << "Velocity : " << playerVelocity.x << " " << playerVelocity.y << '\n';
-		runningStateChangeConditions(playerVelocity, isGrounded);
-		break;
+		case playerStates::Idle:
+			//std::cout << "Current State : " << "Idle" << "Velocity : " << playerVelocity.x << " " << playerVelocity.y << '\n';
+			idleStateChangeConditions(playerVelocity, isGrounded);
+			break;
+		case playerStates::Jumping:
+			//std::cout << "Current State : " << "Jumping" << "Velocity : " << playerVelocity.x << " " << playerVelocity.y << '\n';
+			jumpingStateChangeConditions(playerVelocity, isGrounded);
+			break;
+		case playerStates::Falling:
+			//std::cout << "Current State : " << "Falling" << "Velocity : " << playerVelocity.x << " " << playerVelocity.y << '\n';
+			fallingStateChangeConditions(playerVelocity, isGrounded);
+			break;
+		case playerStates::Running:
+			//std::cout << "Current State : " << "Running" << "Velocity : " << playerVelocity.x << " " << playerVelocity.y << '\n';
+			runningStateChangeConditions(playerVelocity, isGrounded);
+			break;
 	}
-
 }
 
 void PlayerStateManager::idleStateChangeConditions(
@@ -107,4 +104,3 @@ void PlayerStateManager::fallingStateChangeConditions(
 		currentState = playerStates::Jumping;
 	}
 }
-

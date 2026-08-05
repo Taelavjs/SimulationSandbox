@@ -1,10 +1,10 @@
 #include "Douglas.hpp"
-#include <cmath>         
-#include <limits>         
-#include <algorithm>      
+#include <cmath>
+#include <limits>
+#include <algorithm>
 #include <unordered_set>
-#include <stack>         
-#include <utility>       
+#include <stack>
+#include <utility>
 
 using Polyline = std::vector<Vector2D<float>>;
 
@@ -35,7 +35,7 @@ std::vector<Polyline> Douglas::SegmentingLines(const std::unordered_map<Vector2D
 
 				// Find the next node that is not the one we just came from.
 				auto it = std::find_if(current_neighbors.begin(), current_neighbors.end(),
-					[&](const Vector2D<float>& n) { return n != prev_point; });
+									   [&](const Vector2D<float>& n) { return n != prev_point; });
 
 				if (it != current_neighbors.end()) {
 					// Move to the next point
@@ -72,7 +72,7 @@ std::vector<Polyline> Douglas::SegmentingLines(const std::unordered_map<Vector2D
 			while (current_point != start_point) {
 				const auto& current_neighbors = adjList.at(current_point);
 				auto it = std::find_if(current_neighbors.begin(), current_neighbors.end(),
-					[&](const Vector2D<float>& n) { return n != prev_point; });
+									   [&](const Vector2D<float>& n) { return n != prev_point; });
 
 				if (it != current_neighbors.end()) {
 					prev_point = current_point;
@@ -95,7 +95,6 @@ std::vector<Polyline> Douglas::SegmentingLines(const std::unordered_map<Vector2D
 
 	return polyLines;
 }
-
 
 Polyline Douglas::DouglasPeucker(const Polyline& original_polyline, float epsilon) {
 	if (original_polyline.size() < 3) {
@@ -171,4 +170,3 @@ float Douglas::perpendicularDistanceSq(const Vector2D<float>& p, const Vector2D<
 
 	return distDx * distDx + distDy * distDy;
 }
-

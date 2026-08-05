@@ -5,7 +5,8 @@
 #include "../../Utility/GlobalVariables.hpp"
 #include <algorithm>
 
-Gas::Gas(const PixelType* type) : Moveable(type) {}
+Gas::Gas(const PixelType* type) : Moveable(type) {
+}
 
 void Gas::update(int row, int col, WorldGeneration& worldGeneration) {
 	setProcessed(true);
@@ -67,6 +68,4 @@ void Gas::update(int row, int col, WorldGeneration& worldGeneration) {
 	}
 
 	x_direction = 0;
-
-
 }

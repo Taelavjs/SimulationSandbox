@@ -35,7 +35,6 @@ Player::Player(Sprite* sprite) :
 	positionRectTopLeft.w = 16;
 	positionRectTopLeft.h = 16;
 
-
 	SDL_Texture* texture = playerSprite->getTexture();
 	prev = playerStates::Falling;
 	animations[playerStates::Idle] = SpriteAnimation::createAnimation("Idle", playerSprite->getRects()[1], texture, 2, 2, true);
@@ -48,8 +47,9 @@ Player::~Player() {
 	delete playerSprite;
 }
 
-
-std::stack<SDL_Rect> Player::getStackRender() { return stckToRender; };
+std::stack<SDL_Rect> Player::getStackRender() {
+	return stckToRender;
+};
 void Player::playerReleaseHandler(SDL_Scancode e) {
 	if (e == SDL_SCANCODE_RIGHT) {
 		dRight = false;
@@ -64,7 +64,6 @@ void Player::playerReleaseHandler(SDL_Scancode e) {
 		dDown = false;
 	}
 }
-
 
 void Player::playerInputHandler(SDL_Scancode e) {
 	if (e == SDL_SCANCODE_RIGHT) {
@@ -96,9 +95,6 @@ const Vector2D<float>& Player::getDimensions() {
 const SDL_Rect& Player::getPlayerPositionRect() {
 	return positionRectTopLeft;
 }
-
-
-
 
 // Player Handling Code
 // Player Handling Code
@@ -188,8 +184,6 @@ void Player::checkAreaCollision() {
 		isGrounded = false;
 	}
 
-
-
 	if (dRight) {
 		movementHandler.moveXDirection(1, GlobalVariables::getDeltaTime());
 	}
@@ -203,9 +197,7 @@ void Player::checkAreaCollision() {
 	if (leftWall.hit) {
 		movementHandler.resetNegativeXSpeed();
 	}
-
 }
-
 
 void Player::update(SDL_Renderer* renderer, WorldGeneration& worldGeneration, Camera& camera)
 {
@@ -221,7 +213,7 @@ void Player::update(SDL_Renderer* renderer, WorldGeneration& worldGeneration, Ca
 	playerCollision.UpdateAnchorsPositions({
 		positionPlayerCenter.x,
 		positionPlayerCenter.y
-		});
+										   });
 
 	camera.setCamPosition(positionRectTopLeft);
 }
@@ -250,7 +242,6 @@ void Player::renderPlayer(SDL_Renderer* renderer)
 }
 
 bool Player::isFlipTexture() {
-
 	if (movementHandler.getXVelocity() < 0) {
 		isFlipped = true;
 	}
@@ -259,4 +250,3 @@ bool Player::isFlipTexture() {
 	}
 	return isFlipped;
 }
-

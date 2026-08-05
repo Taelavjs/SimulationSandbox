@@ -36,8 +36,12 @@ public:
 	void update();
 	void render();
 	void clean();
-	void setRunning(bool running) { isRunning = running; }
-	bool getRunning() const { return isRunning; }
+	void setRunning(bool running) {
+		isRunning = running;
+	}
+	bool getRunning() const {
+		return isRunning;
+	}
 	double randomnumber();
 	void updateSequence(const int& row, const int& col);
 	void worker(const Vector2D<int>& globalChunk, const Vector2D<float>& playerCoords, chunkBoundingBox& box);
@@ -62,7 +66,6 @@ private:
 	TerrainGenerator terrainGenerator;
 	Camera& camera;
 
-
 	bool isRunning;
 	WorldGeneration worldGeneration;
 
@@ -79,7 +82,6 @@ private:
 	std::vector<float> terrainMapWorld;
 	std::vector<float> noiseMapWorld;
 	Vector2D<int> prevPosition;
-
 };
 
 #endif // GAME_HPP

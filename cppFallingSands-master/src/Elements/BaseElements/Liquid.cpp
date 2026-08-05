@@ -4,7 +4,8 @@
 #include <algorithm>
 
 // Constructor now takes the PixelType pointer and passes it to the base class.
-Liquid::Liquid(const PixelType* type) : Moveable(type) {}
+Liquid::Liquid(const PixelType* type) : Moveable(type) {
+}
 
 // A virtual clone function is required for the factory pattern.
 // It creates a new object of the same type and copies the PixelType pointer.
@@ -37,7 +38,6 @@ void Liquid::update(int row, int col, WorldGeneration& worldGeneration) {
 		else {
 			break;
 		}
-
 	}
 	if (count != 0) return;
 
@@ -54,14 +54,12 @@ void Liquid::update(int row, int col, WorldGeneration& worldGeneration) {
 			worldGeneration.swapTwoValues(Vector2D(col, row), Vector2D(col + x_direction, row));
 			col += x_direction;
 			count++;
-
 		}
 		else if (isLeftValid) {
 			worldGeneration.swapTwoValues(Vector2D(col, row), Vector2D(col - 1, row));
 			col -= 1;
 			x_direction = -1;
 			count++;
-
 		}
 		else if (isRightValid) {
 			worldGeneration.swapTwoValues(Vector2D(col, row), Vector2D(col + 1, row));
@@ -73,7 +71,4 @@ void Liquid::update(int row, int col, WorldGeneration& worldGeneration) {
 			return;
 		}
 	}
-
-
-
 }

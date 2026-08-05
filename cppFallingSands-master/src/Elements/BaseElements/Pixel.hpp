@@ -45,21 +45,34 @@ private:
 
 public:
 	// Getters for dynamic state
-	bool getOnFire() const { return onFire; }
-	int getHp() const { return hp; }
-	bool getProcessed() const { return isProcessed; }
+	bool getOnFire() const {
+		return onFire;
+	}
+	int getHp() const {
+		return hp;
+	}
+	bool getProcessed() const {
+		return isProcessed;
+	}
 
 	// Setters for dynamic state
-	void setProcessed(bool val) { isProcessed = val; }
-	void setOnFire() { onFire = true; }
-	void setHp(int health) { hp = health; }
+	void setProcessed(bool val) {
+		isProcessed = val;
+	}
+	void setOnFire() {
+		onFire = true;
+	}
+	void setHp(int health) {
+		hp = health;
+	}
 
 public:
 	Pixel(const PixelType* type);
 	virtual ~Pixel() = default;
 	virtual Pixel* clone() const = 0;
-	// Updates the current pixel type in line with their functionality. 
-	virtual void update(int row, int col, WorldGeneration& worldGeneration) {};
+	// Updates the current pixel type in line with their functionality.
+	virtual void update(int row, int col, WorldGeneration& worldGeneration) {
+	};
 
 	// FIRE FUNCTIONALITY
 	virtual void ignite();

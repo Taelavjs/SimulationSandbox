@@ -67,8 +67,8 @@ void Rendering::showRendering() {
 }
 
 void Rendering::drawLineF(const b2Vec2& startPosition,
-	const b2Vec2& endPosition,
-	const SDL_Color& color)
+						  const b2Vec2& endPosition,
+						  const SDL_Color& color)
 {
 	const Camera& camera = Camera::getInstance();
 
@@ -80,7 +80,7 @@ void Rendering::drawLineF(const b2Vec2& startPosition,
 }
 
 void Rendering::drawLine(const Vector2D<int>& startPosition, const Vector2D<int> endPosition,
-	const SDL_Color& color, const SDL_Rect& playerCenter)
+						 const SDL_Color& color, const SDL_Rect& playerCenter)
 {
 	const int worldCenterX = (GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2;
 	const int worldCenterY = (GlobalVariables::chunkSize * GlobalVariables::worldChunkWidth) / 2;
@@ -90,10 +90,10 @@ void Rendering::drawLine(const Vector2D<int>& startPosition, const Vector2D<int>
 
 	SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, color.a);
 	SDL_RenderDrawLine(renderer,
-		((startPosition.x - playerCenter.x) * GlobalVariables::rendererScale + worldCenterX),
-		((startPosition.y - playerCenter.y) * GlobalVariables::rendererScale + worldCenterY),
-		((endPosition.x - playerCenter.x) * GlobalVariables::rendererScale + worldCenterX),
-		((endPosition.y - playerCenter.y) * GlobalVariables::rendererScale + worldCenterY));
+					   ((startPosition.x - playerCenter.x) * GlobalVariables::rendererScale + worldCenterX),
+					   ((startPosition.y - playerCenter.y) * GlobalVariables::rendererScale + worldCenterY),
+					   ((endPosition.x - playerCenter.x) * GlobalVariables::rendererScale + worldCenterX),
+					   ((endPosition.y - playerCenter.y) * GlobalVariables::rendererScale + worldCenterY));
 	SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
 }
 void Rendering::drawTexture(
@@ -113,7 +113,6 @@ void Rendering::drawTexture(
 	);
 }
 void Rendering::drawChunks(SDL_Texture* textureToRender, SDL_Texture* debugTexture, const Vector2D<int>& globalCoords, const SDL_Rect& playerRect) {
-
 	Camera& camera = Camera::getInstance();
 
 	SDL_Rect worldRect{
