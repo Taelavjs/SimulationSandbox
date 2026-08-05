@@ -33,7 +33,8 @@ Game::Game()
 	smoke(new Smoke(&smokeType)),
 
 	terrainGenerator(sand, water, rock, smoke, napalm, oil),
-	worldGeneration() {
+	worldGeneration(),
+	prevPosition(0, 0) {
 
 	// Initializing keyboard state
 	SDL_GetKeyboardState(&numKeys);
@@ -61,7 +62,8 @@ void Game::init()
 	// Generate World
 	terrainMapWorld = terrainGenerator.generateTerrainMap();
 	noiseMapWorld = terrainGenerator.generateNoiseMap();
-	terrainGenerator.instantiateChunk(worldGeneration, terrainMapWorld, noiseMapWorld);
+	terrainGenerator.markChunksLive({ 0, 0 }, { 0, 0 });
+	terrainGenerator.instantiateChunks({ 0, 0 }, worldGeneration, terrainMapWorld, noiseMapWorld);
 
 }
 
@@ -225,6 +227,14 @@ void Game::MultiThreadWorker(const int startIndex, const int startYIndex,
 void Game::update() {
 	Vector2D dimensions = player->getDimensions();
 	const Vector2D<float>& playerCoords = player->getCoordinates();
+	const Vector2D<int> currChunk = { (int)(playerCoords.x / GlobalVariables::chunkSize), (int)(playerCoords.y / GlobalVariables::chunkSize) };
+
+	if (prevPosition.x != currChunk.x || prevPosition.y != currChunk.y) {
+		terrainGenerator.markChunksLive(currChunk, prevPosition);
+		terrainGenerator.instantiateChunks(currChunk, worldGeneration, terrainMapWorld, noiseMapWorld);
+		prevPosition = currChunk;
+	}
+
 
 	MultiThreadWorker(0, 0, playerCoords);
 	MultiThreadWorker(1, 0, playerCoords);
@@ -234,15 +244,14 @@ void Game::update() {
 
 	player->update(Rendering::getRenderer(), worldGeneration, camera);
 	const auto& pos = player->getCoordinates();
-	const Vector2D<int> currChunk = { (int)(pos.x / GlobalVariables::chunkSize), (int)(pos.y / GlobalVariables::chunkSize) };
-	for (int y = currChunk.y - 1; y <= currChunk.y + 1; ++y)
+	for (int y = currChunk.y - GlobalVariables::playerLiveChunkRadius; y <= currChunk.y + GlobalVariables::playerLiveChunkRadius; ++y)
 	{
-		for (int x = currChunk.x - 1; x <= currChunk.x + 1; ++x)
+		for (int x = currChunk.x - GlobalVariables::playerLiveChunkRadius; x <= currChunk.x + GlobalVariables::playerLiveChunkRadius; ++x)
 		{
-			if (y < 0 || y >= static_cast<int>(GlobalVariables::worldChunkWidth))
+			if (y < 0 || y >= GlobalVariables::worldChunkWidth)
 				continue;
 
-			if (x < 0 || x >= static_cast<int>(GlobalVariables::worldChunkWidth))
+			if (x < 0 || x >= GlobalVariables::worldChunkWidth)
 				continue;
 
 			if (!terrainGenerator.isLiveChunk(x, y))
@@ -267,21 +276,20 @@ void Game::render()
 {
 	const auto& playerPositionRect = player->getPlayerPositionRect();
 	const Vector2D<int> currChunk = { (int)(playerPositionRect.x / GlobalVariables::chunkSize), (int)(playerPositionRect.y / GlobalVariables::chunkSize) };
-	for (int y = currChunk.y - 1; y <= currChunk.y + 1; ++y)
+	for (int y = currChunk.y - GlobalVariables::playerLiveChunkRadius; y <= currChunk.y + GlobalVariables::playerLiveChunkRadius; ++y)
 	{
-		if (y < 0 || y >= static_cast<int>(GlobalVariables::worldChunkWidth))
+		if (y < 0 || y >= GlobalVariables::worldChunkWidth)
 			continue;
 
-		for (int x = currChunk.x - 1; x <= currChunk.x + 1; ++x)
+		for (int x = currChunk.x - GlobalVariables::playerLiveChunkRadius; x <= currChunk.x + GlobalVariables::playerLiveChunkRadius; ++x)
 		{
-			if (x < 0 || x >= static_cast<int>(GlobalVariables::worldChunkWidth))
+			if (x < 0 || x >= GlobalVariables::worldChunkWidth)
 				continue;
 
 			if (!terrainGenerator.isLiveChunk(x, y))
 				continue;
 
 			Chunk& chunk = worldGeneration.getChunk({ x, y });
-
 			chunk.generateChunkTexture(playerPositionRect);
 			chunk.RenderDirtyRectToTexture(playerPositionRect);
 			chunk.SDLRenderFunctions(playerPositionRect);

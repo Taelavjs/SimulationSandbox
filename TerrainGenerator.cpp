@@ -1,5 +1,4 @@
-#include "TerrainGenerator.hpp"
-#include "cppFallingSands-master/src/GameSetup/World/Chunk.hpp"
+#include "./cppFallingSands-master/src/Algorithm/MarchingSquares.hpp"
 #include "./cppFallingSands-master/src/Elements/BaseElements/Pixel.hpp"
 #include "./cppFallingSands-master/src/Elements/Napalm.hpp"
 #include "./cppFallingSands-master/src/Elements/Oil.hpp"
@@ -8,10 +7,13 @@
 #include "./cppFallingSands-master/src/Elements/Smoke.hpp"
 #include "./cppFallingSands-master/src/Elements/Water.hpp"
 #include "./cppFallingSands-master/src/Utility/GlobalVariables.hpp"
-#include "./cppFallingSands-master/src/Algorithm/MarchingSquares.hpp"
-#include <random>
 #include "cppFallingSands-master/src/Algorithm/Douglas.hpp"
+#include "cppFallingSands-master/src/GameSetup/World/Chunk.hpp"
 #include "cppFallingSands-master/src/GameSetup/World/WorldGeneration.hpp"
+#include "cppFallingSands-master/src/Utility/Velocity.hpp"
+#include "TerrainGenerator.hpp"
+#include <random>
+
 TerrainGenerator::TerrainGenerator(
 	Sand* sand, Water* water, Rock* rock,
 	Smoke* smoke, Napalm* napalm, Oil* oil) {
@@ -21,9 +23,11 @@ TerrainGenerator::TerrainGenerator(
 	this->smoke = smoke;
 	this->napalm = napalm;
 	this->oil = oil;
-	liveChunks = std::vector<std::vector<bool>>(
+	std::cout << "TerrainGenerator constructed\n";
+
+	liveChunks = std::vector<std::vector<int>>(
 		GlobalVariables::worldChunkWidth,
-		std::vector<bool>(GlobalVariables::worldChunkWidth, false)
+		std::vector<int>(GlobalVariables::worldChunkWidth, 0)
 	);
 }
 TerrainGenerator::~TerrainGenerator()
@@ -67,9 +71,8 @@ void TerrainGenerator::pixelsToBlocks(std::vector<float> noise, Vector2D<int> wo
 	}
 }
 double getRandomDouble(double min, double max) {
-	std::random_device rd;
-	std::mt19937 gen(rd());
-	std::uniform_real_distribution<> dis(min, max);
+	static std::mt19937 gen(std::random_device{}());
+	static std::uniform_real_distribution<> dis(min, max);
 	return dis(gen);
 }
 
@@ -137,26 +140,111 @@ Chunk& TerrainGenerator::createChunk(const Vector2D<int>& coord, std::unordered_
 	return it->second;
 }
 
-void TerrainGenerator::instantiateChunk(WorldGeneration& worldGeneration, std::vector<float> terrainMapWorld, std::vector<float> noiseMapWorld) {
+/*
+0 = DEAD UNGENERATED CHUNK
+1 = DEAD GENERATED CHUNK
+2 = LIVE GENERATED CHUNK
+*/
+
+void TerrainGenerator::instantiateChunks(const Vector2D<int>& curChunk, WorldGeneration& worldGeneration, std::vector<float> terrainMapWorld, std::vector<float> noiseMapWorld) {
 	// Generate 0,0 chunk at start
-	for (int y = 0; y < 2; ++y)
+	for (int y = curChunk.y - GlobalVariables::playerLiveChunkRadius; y < curChunk.y + GlobalVariables::playerLiveChunkRadius; ++y)
 	{
-		for (int x = 0; x < 2; ++x)
+		if (y < 0) continue;
+		if (y >= GlobalVariables::worldChunkWidth) continue;
+		for (int x = curChunk.x - GlobalVariables::playerLiveChunkRadius; x < curChunk.x + GlobalVariables::playerLiveChunkRadius; ++x)
 		{
-			Chunk& chunk = TerrainGenerator::createChunk({ x, y }, worldGeneration.getVecStore());
+			if (x < 0) continue;
+			if (x >= GlobalVariables::worldChunkWidth) continue;
+			if (x == 5 && y == 0)
+			{
+				std::cout << "Chunk (5,0) state = " << liveChunks[0][5] << '\n';
+			}
+			switch (liveChunks[y][x])
+			{
+			case 0:
+			{
+				Chunk& chunk = createChunk({ x,y }, worldGeneration.getVecStore());
 
-			TerrainGenerator::GenerateChunkFromNoise(
-				terrainMapWorld,
-				noiseMapWorld,
-				chunk,
-				{ x, y }
-			);
+				GenerateChunkFromNoise(
+					terrainMapWorld,
+					noiseMapWorld,
+					chunk,
+					{ x,y }
+				);
 
-			liveChunks[y][x] = true;
+				liveChunks[y][x] = 2;
+				break;
+			}
+
+			case 1:
+				// Already generated, just make it live again.
+				liveChunks[y][x] = 2;
+				break;
+
+			case 2:
+				// Already live.
+				break;
+			}
 		}
 	}
+	std::cout << "============================ " << '\n';
+
+	//std::cout << "\nLive Chunk Grid:\n";
+
+	//for (size_t y = 0; y < liveChunks.size(); ++y)
+	//{
+	//	for (size_t x = 0; x < liveChunks[y].size(); ++x)
+	//	{
+	//		std::cout << static_cast<int>(liveChunks[y][x]) << ' ';
+	//	}
+
+	//	std::cout << '\n';
+	//}
+
+	//std::cout << std::endl;
 }
 
 bool TerrainGenerator::isLiveChunk(int x, int y) {
-	return liveChunks[y][x];
+	return liveChunks[y][x] == 2;
+}
+
+void TerrainGenerator::markChunksLive(const Vector2D<int>& curChunk, const Vector2D<int>& previousChunk)
+{
+	for (auto& row : liveChunks)
+	{
+		for (auto& val : row)
+		{
+			if (val == 2)
+				val = 1;
+		}
+	}
+
+	// Activate/generate-needed area
+	for (int x = curChunk.x - GlobalVariables::playerLiveChunkRadius;
+		x <= curChunk.x + GlobalVariables::playerLiveChunkRadius;
+		x++)
+	{
+		for (int y = curChunk.y - GlobalVariables::playerLiveChunkRadius;
+			y <= curChunk.y + GlobalVariables::playerLiveChunkRadius;
+			y++)
+		{
+			if (x < 0 || y < 0 ||
+				x >= GlobalVariables::worldChunkWidth ||
+				y >= GlobalVariables::worldChunkWidth)
+				continue;
+
+			if (liveChunks[y][x] == 1)
+			{
+				// Existing chunk, just reactivate
+				liveChunks[y][x] = 2;
+			}
+			else if (liveChunks[y][x] == 0)
+			{
+				// Leave it for instantiateChunks()
+				continue;
+			}
+		}
+	}
+
 }

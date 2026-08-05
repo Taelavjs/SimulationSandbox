@@ -78,7 +78,7 @@ private:
 
 	std::vector<float> terrainMapWorld;
 	std::vector<float> noiseMapWorld;
-
+	Vector2D<int> prevPosition;
 
 };
 

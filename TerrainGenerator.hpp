@@ -28,9 +28,9 @@ public:
 	void GenerateChunkFromNoise(std::vector<float> terrainMap, std::vector<float> noiseMap, Chunk& emptyChunk, Vector2D<int> coord);
 	Pixel* getSmokePtr();
 	Chunk& createChunk(const Vector2D<int>& coord, std::unordered_map<Vector2D<int>, Chunk>& worldVecStore);
-	void instantiateChunk(WorldGeneration& worldGeneration, std::vector<float> terrainMapWorld, std::vector<float> noiseMapWorld);
+	void instantiateChunks(const Vector2D<int>& curChunk, WorldGeneration& worldGeneration, std::vector<float> terrainMapWorld, std::vector<float> noiseMapWorld);
 	bool isLiveChunk(int x, int y);
-
+	void markChunksLive(const Vector2D<int>& curChunk, const Vector2D<int>& previousChunk);
 private:
 	Sand* sand;
 	Water* water;
@@ -38,7 +38,8 @@ private:
 	Smoke* smoke;
 	Oil* oil;
 	Napalm* napalm;
-	std::vector<std::vector<bool>> liveChunks;
+	std::vector<std::vector<int>> liveChunks;
+	const int playerLiveChunkRadius = 16;
 };
 
 #endif
