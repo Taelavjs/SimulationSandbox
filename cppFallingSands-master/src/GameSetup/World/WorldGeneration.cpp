@@ -200,13 +200,3 @@ void WorldGeneration::burntSmoke(const int row, const int col, Pixel* smokePtr) 
 	pixelRef->setProcessed(true);
 }
 
-Chunk& WorldGeneration::createChunk(const Vector2D<int>& coord)
-{
-	auto [it, inserted] = worldVecStore.emplace(
-		std::piecewise_construct,
-		std::forward_as_tuple(coord),
-		std::forward_as_tuple(coord)
-	);
-
-	return it->second;
-}

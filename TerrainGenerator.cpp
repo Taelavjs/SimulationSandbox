@@ -11,7 +11,7 @@
 #include "./cppFallingSands-master/src/Algorithm/MarchingSquares.hpp"
 #include <random>
 #include "cppFallingSands-master/src/Algorithm/Douglas.hpp"
-
+#include "cppFallingSands-master/src/GameSetup/World/WorldGeneration.hpp"
 TerrainGenerator::TerrainGenerator(
 	Sand* sand, Water* water, Rock* rock,
 	Smoke* smoke, Napalm* napalm, Oil* oil) {
@@ -21,6 +21,10 @@ TerrainGenerator::TerrainGenerator(
 	this->smoke = smoke;
 	this->napalm = napalm;
 	this->oil = oil;
+	liveChunks = std::vector<std::vector<bool>>(
+		GlobalVariables::worldChunkWidth,
+		std::vector<bool>(GlobalVariables::worldChunkWidth, false)
+	);
 }
 TerrainGenerator::~TerrainGenerator()
 {
@@ -119,3 +123,40 @@ void TerrainGenerator::GenerateChunkFromNoise(std::vector<float> terrainMap, std
 }
 
 Pixel* TerrainGenerator::getSmokePtr() { return smoke->clone(); };
+
+
+Chunk& TerrainGenerator::createChunk(const Vector2D<int>& coord, std::unordered_map<Vector2D<int>, Chunk>& worldVecStore)
+{
+	auto [it, inserted] = worldVecStore.emplace(
+		std::piecewise_construct,
+		std::forward_as_tuple(coord),
+		std::forward_as_tuple(coord)
+	);
+	// worldVecStore.emplace(coord, Chunk(coord));
+
+	return it->second;
+}
+
+void TerrainGenerator::instantiateChunk(WorldGeneration& worldGeneration, std::vector<float> terrainMapWorld, std::vector<float> noiseMapWorld) {
+	// Generate 0,0 chunk at start
+	for (int y = 0; y < 2; ++y)
+	{
+		for (int x = 0; x < 2; ++x)
+		{
+			Chunk& chunk = TerrainGenerator::createChunk({ x, y }, worldGeneration.getVecStore());
+
+			TerrainGenerator::GenerateChunkFromNoise(
+				terrainMapWorld,
+				noiseMapWorld,
+				chunk,
+				{ x, y }
+			);
+
+			liveChunks[y][x] = true;
+		}
+	}
+}
+
+bool TerrainGenerator::isLiveChunk(int x, int y) {
+	return liveChunks[y][x];
+}

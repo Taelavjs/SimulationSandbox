@@ -33,6 +33,8 @@ public:
 	void updateNeighbors(const Vector2D<int>& globalPos, const Vector2D<int>& dir);
 	Chunk& createChunk(const Vector2D<int>& coord);
 	std::pair<Vector2D<int>, Vector2D<int>> getCoords(const Vector2D<int>& globalPos);
+	void instantiateChunk();
+
 private:
 	std::unordered_map<Vector2D<int>, Chunk> worldVecStore;
 	int width{ 0 };

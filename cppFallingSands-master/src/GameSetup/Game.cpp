@@ -61,24 +61,7 @@ void Game::init()
 	// Generate World
 	terrainMapWorld = terrainGenerator.generateTerrainMap();
 	noiseMapWorld = terrainGenerator.generateNoiseMap();
-
-	// Generate 0,0 chunk at start
-	for (int y = 0; y < 2; ++y)
-	{
-		for (int x = 0; x < 2; ++x)
-		{
-			Chunk& chunk = worldGeneration.createChunk({ x, y });
-
-			terrainGenerator.GenerateChunkFromNoise(
-				terrainMapWorld,
-				noiseMapWorld,
-				chunk,
-				{ x, y }
-			);
-
-			liveChunks.push_back({ x, y });
-		}
-	}
+	terrainGenerator.instantiateChunk(worldGeneration, terrainMapWorld, noiseMapWorld);
 
 }
 
@@ -217,20 +200,22 @@ void Game::worker(const Vector2D<int>& globalChunk, const Vector2D<float>& playe
 // Sets up multithreading to work on disconnected chunks, in set regions
 void Game::MultiThreadWorker(const int startIndex, const int startYIndex,
 	const Vector2D<float>& playerCoords) {
-
-	for (size_t index = startIndex;
-		index < liveChunks.size();
-		index += 2)
+	for (int y = startYIndex; y < GlobalVariables::worldChunkWidth; y += 2)
 	{
-		const auto chunkPos = liveChunks[index];
+		for (int x = startIndex; x < GlobalVariables::worldChunkWidth; x += 2)
+		{
+			if (!terrainGenerator.isLiveChunk(x, y))
+				continue;
 
-		auto& box =
-			worldGeneration.getChunk(chunkPos).getDirtyRect();
+			Vector2D<int> chunkPos{ x, y };
 
-		threadPool.enqueue([this, chunkPos, &box, playerCoords]()
-			{
-				worker(chunkPos, playerCoords, box);
-			});
+			auto& box = worldGeneration.getChunk(chunkPos).getDirtyRect();
+
+			threadPool.enqueue([this, chunkPos, &box, playerCoords]()
+				{
+					worker(chunkPos, playerCoords, box);
+				});
+		}
 	}
 
 	threadPool.wait_for_all_tasks();
@@ -250,15 +235,27 @@ void Game::update() {
 	player->update(Rendering::getRenderer(), worldGeneration, camera);
 	const auto& pos = player->getCoordinates();
 	const Vector2D<int> currChunk = { (int)(pos.x / GlobalVariables::chunkSize), (int)(pos.y / GlobalVariables::chunkSize) };
-	for (const auto& chunkPos : liveChunks)
+	for (int y = currChunk.y - 1; y <= currChunk.y + 1; ++y)
 	{
-		Chunk& chunk = worldGeneration.getChunk(chunkPos);
+		for (int x = currChunk.x - 1; x <= currChunk.x + 1; ++x)
+		{
+			if (y < 0 || y >= static_cast<int>(GlobalVariables::worldChunkWidth))
+				continue;
 
-		if (!chunk.getDirtyRect().getIsDirty())
-			continue;
+			if (x < 0 || x >= static_cast<int>(GlobalVariables::worldChunkWidth))
+				continue;
 
-		chunk.updateb2ChunkRb();
-		chunk.drawSimplifiedPolygonsTexture();
+			if (!terrainGenerator.isLiveChunk(x, y))
+				continue;
+
+			Chunk& chunk = worldGeneration.getChunk({ x, y });
+
+			if (!chunk.getDirtyRect().getIsDirty())
+				continue;
+
+			chunk.updateb2ChunkRb();
+			chunk.drawSimplifiedPolygonsTexture();
+		}
 	}
 	worldGeneration.clearPixelProcessed();
 }
@@ -270,15 +267,27 @@ void Game::render()
 {
 	const auto& playerPositionRect = player->getPlayerPositionRect();
 	const Vector2D<int> currChunk = { (int)(playerPositionRect.x / GlobalVariables::chunkSize), (int)(playerPositionRect.y / GlobalVariables::chunkSize) };
-	for (const auto& chunkPos : liveChunks)
+	for (int y = currChunk.y - 1; y <= currChunk.y + 1; ++y)
 	{
-		Chunk& chunk = worldGeneration.getChunk(chunkPos);
+		if (y < 0 || y >= static_cast<int>(GlobalVariables::worldChunkWidth))
+			continue;
 
-		chunk.generateChunkTexture(playerPositionRect);
-		chunk.RenderDirtyRectToTexture(playerPositionRect);
-		chunk.SDLRenderFunctions(playerPositionRect);
+		for (int x = currChunk.x - 1; x <= currChunk.x + 1; ++x)
+		{
+			if (x < 0 || x >= static_cast<int>(GlobalVariables::worldChunkWidth))
+				continue;
 
-		chunk.getDirtyRect().reset();
+			if (!terrainGenerator.isLiveChunk(x, y))
+				continue;
+
+			Chunk& chunk = worldGeneration.getChunk({ x, y });
+
+			chunk.generateChunkTexture(playerPositionRect);
+			chunk.RenderDirtyRectToTexture(playerPositionRect);
+			chunk.SDLRenderFunctions(playerPositionRect);
+
+			chunk.getDirtyRect().reset();
+		}
 	}
 	Rendering::renderPlayer(player);
 	renderRigidBodies({ (float)playerPositionRect.x + playerPositionRect.w / 2, (float)playerPositionRect.y + playerPositionRect.h / 2 });

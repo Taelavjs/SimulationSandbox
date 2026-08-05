@@ -79,7 +79,6 @@ private:
 	std::vector<float> terrainMapWorld;
 	std::vector<float> noiseMapWorld;
 
-	std::vector<Vector2D<int>> liveChunks;
 
 };
 
